@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <!-- Grundlæggende opsætning af hjemmesiden -->
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fog | Administration</title>
+
+    <!-- Tilkobling af administrationens CSS -->
+
+    <link rel="stylesheet"
+          th:href="@{/css/administration.css}">
+
+</head>
+
+<body>
+
+
+<!-- ==========================================
+     HEADER MED LOGO OG ADMINISTRATOR
+     ========================================== -->
+
+<header class="admin-header">
+
+    <!-- Fog-logo og overskrift -->
+
+    <a class="admin-brand" th:href="@{/admin}">
+
+        <img class="admin-logo"
+             th:src="@{/images/fog-logo.png}"
+             alt="Fog logo">
+
+        <div>
+            <h2>CARPORT</h2>
+            <p>Administration</p>
+        </div>
+
+    </a>
+
+
+    <!-- Administratorens oplysninger -->
+
+    <div class="admin-user">
+
+        <!-- Brugerikon -->
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             aria-hidden="true">
+
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 22 V19 A8 8 0 0 1 20 19 V22"/>
+
+        </svg>
+
+        <div>
+
+            <!-- Administratorens navn tilkobles senere -->
+
+            <p class="admin-user-name">
+                Administrator
+            </p>
+
+            <!-- Log ud-funktion tilkobles senere -->
+
+            <span class="logout-link">
+                Log ud
+            </span>
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- ==========================================
+     SIDEMENU OG HOVEDINDHOLD
+     ========================================== -->
+
+<div class="admin-layout">
+
+
+    <!-- ==========================================
+         SIDEMENU
+         ========================================== -->
+
+    <aside class="sidebar">
+
+        <p class="sidebar-title">MENU</p>
+
+        <nav class="sidebar-nav">
+
+
+            <!-- Menupunkt: Overblik -->
+
+            <a class="sidebar-link active"
+               th:href="@{/admin}"
+               aria-current="page">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+
+                </svg>
+
+                Overblik
+
+            </a>
+
+
+            <!-- Menupunkt: Forespørgsler -->
+
+            <a class="sidebar-link" href="#requests">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+
+                    <path d="M3 4 H21 V20 H3 Z"/>
+                    <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
+
+                </svg>
+
+                Forespørgsler
+
+            </a>
+
+
+            <!-- Menupunkt: Ordrer
+                 Tilkobles en separat side senere -->
+
+            <span class="sidebar-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+
+                    <rect x="5" y="4" width="14" height="18" rx="2"/>
+                    <rect x="9" y="2" width="6" height="4" rx="1"/>
+                    <path d="M9 11 H15 M9 15 H15 M9 19 H15"/>
+
+                </svg>
+
+                Ordrer
+
+            </span>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- ==========================================
+         HOVEDINDHOLD
+         ========================================== -->
+
+    <main class="admin-main">
+
+        <!-- Overskrift og velkomsttekst -->
+
+        <h1 class="page-title">Overblik</h1>
+
+        <p class="page-description">
+            Velkommen til Fogs carportadministration.
+        </p>
+
+
+        <!-- ==========================================
+             DE FIRE STATUSKORT
+             Tallene hentes senere fra databasen
+             gennem Java og Thymeleaf
+             ========================================== -->
+
+        <section class="stats-grid">
+
+
+            <!-- KORT 1: Nye forespørgsler -->
+
+            <article class="stat-card">
+
+                <div class="stat-top">
+
+                    <!-- Antal nye forespørgsler -->
+
+                    <span class="stat-number">0</span>
+
+                    <!-- Indbakkeikon -->
+
+                    <svg class="stat-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+
+                        <path d="M3 4 H21 V20 H3 Z"/>
+                        <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
+
+                    </svg>
+
+                </div>
+
+                <p class="stat-label">
+                    Nye forespørgsler
+                </p>
+
+            </article>
+
+
+            <!-- KORT 2: Under behandling -->
+
+            <article class="stat-card stat-orange">
+
+                <div class="stat-top">
+
+                    <!-- Antal forespørgsler under behandling -->
+
+                    <span class="stat-number">0</span>
+
+                    <!-- Ur-ikon -->
+
+                    <svg class="stat-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 6 V12 L16 14"/>
+
+                    </svg>
+
+                </div>
+
+                <p class="stat-label">
+                    Under behandling
+                </p>
+
+            </article>
+
+
+            <!-- KORT 3: Afventer kundens svar -->
+
+            <article class="stat-card">
+
+                <div class="stat-top">
+
+                    <!-- Antal tilbud der afventer kundens svar -->
+
+                    <span class="stat-number">0</span>
+
+                    <!-- Brevikon -->
+
+                    <svg class="stat-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+
+                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                        <path d="M3 6 L12 13 L21 6"/>
+
+                    </svg>
+
+                </div>
+
+                <p class="stat-label">
+                    Afventer kundens svar
+                </p>
+
+            </article>
+
+
+            <!-- KORT 4: Accepterede ordrer -->
+
+            <article class="stat-card stat-green">
+
+                <div class="stat-top">
+
+                    <!-- Antal accepterede ordrer -->
+
+                    <span class="stat-number">0</span>
+
+                    <!-- Godkendelsesikon -->
+
+                    <svg class="stat-icon"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M7 12 L10 15 L17 8"/>
+
+                    </svg>
+
+                </div>
+
+                <p class="stat-label">
+                    Accepterede ordrer
+                </p>
+
+            </article>
+
+        </section>
+
+
+        <!-- ==========================================
+             SENESTE FORESPØRGSLER
+             ========================================== -->
+
+        <section class="panel" id="requests">
+
+            <!-- Overskrift over forespørgslerne -->
+
+            <h2 class="panel-title">
+                Seneste forespørgsler
+            </h2>
+
+
+            <!-- ==========================================
+                 SØGEFELT OG STATUSFILTER
+                 Funktionaliteten tilkobles senere
+                 ========================================== -->
+
+            <div class="filter-bar">
+
+
+                <!-- Søgefelt til at finde en kunde -->
+
+                <div class="search-box">
+
+                    <!-- Søgeikon -->
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.5"
+                         aria-hidden="true">
+
+                        <circle cx="10" cy="10" r="6"/>
+                        <path d="M15 15 L21 21"/>
+
+                    </svg>
+
+                    <input type="search"
+                           name="search"
+                           aria-label="Søg efter kunde"
+                           placeholder="Søg efter kunde...">
+
+                </div>
+
+
+                <!-- Dropdown-menu til filtrering af forespørgsler -->
+
+                <select class="status-filter"
+                        name="status"
+                        aria-label="Filtrer efter status">
+
+                    <option value="">
+                        Alle statusser
+                    </option>
+
+                    <option value="PENDING">
+                        Ny
+                    </option>
+
+                    <option value="IN_PROGRESS">
+                        Under behandling
+                    </option>
+
+                    <option value="OFFER_SENT">
+                        Tilbud sendt
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ==========================================
+                 TABEL MED KUNDERNES FORESPØRGSLER
+                 Data hentes senere fra PostgreSQL
+                 ========================================== -->
+
+            <div class="table-wrapper">
+
+                <table class="request-table">
+
+
+                    <!-- Tabellens kolonneoverskrifter -->
+
+                    <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Kunde</th>
+                        <th>Modtaget</th>
+                        <th>Mål (B × L)</th>
+                        <th>Status</th>
+                        <th>Handling</th>
+                    </tr>
+
+                    </thead>
+
+
+                    <!-- Tabellens indhold.
+                         Senere indsættes forespørgsler
+                         dynamisk gennem Thymeleaf -->
+
+                    <tbody>
+
+
+                    <!-- Vises når der ikke er nogen forespørgsler -->
+
+                    <tr>
+
+                        <td colspan="6" class="empty-state">
+
+                            <!-- Ikon for en tom indbakke -->
+
+                            <svg viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.5"
+                                 aria-hidden="true">
+
+                                <path d="M3 4 H21 V20 H3 Z"/>
+                                <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
+
+                            </svg>
+
+
+                            <!-- Overskrift når tabellen er tom -->
+
+                            <h3>Ingen forespørgsler endnu</h3>
+
+
+                            <!-- Beskrivende tekst -->
+
+                            <p>
+                                Nye forespørgsler fra kunder
+                                vil blive vist her.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- Antal viste forespørgsler.
+                 Tallet hentes senere gennem Java -->
+
+            <div class="panel-bottom">
+
+                <p>Viser 0 forespørgsler</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ==========================================
+     FOOTER - BUNDEN AF ADMINISTRATIONSSIDEN
+     ========================================== -->
+
+<footer class="admin-footer">
+
+    Johannes Fog A/S · Intern administration
+
+</footer>
+
+</body>
+</html>

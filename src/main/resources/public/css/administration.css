@@ -1,0 +1,746 @@
+/* ==========================================
+   FOG CARPORT - ADMINISTRATION
+   ========================================== */
+
+
+/* ==========================================
+   1. FARVER OG GENERELT DESIGN
+   ========================================== */
+
+/* Samme farvetema som kundens forside */
+
+:root {
+    --primary: #00477f;
+    --primary-dark: #00365f;
+    --background: #f2f4f6;
+    --white: #ffffff;
+    --text: #263442;
+    --muted: #526170;
+    --border: #dce2e7;
+    --green: #267347;
+    --orange: #ad751c;
+}
+
+
+/* Medregner padding og border i størrelser */
+
+* {
+    box-sizing: border-box;
+}
+
+
+/* Hjemmesidens generelle udseende */
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+
+/* Fjerner standardafstand fra overskrifter */
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+
+/* Fjerner understregning fra links */
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* Samme skrifttype på knapper og inputfelter */
+
+button, input, select {
+    font: inherit;
+}
+
+
+/* ==========================================
+   2. HEADER - ØVERSTE BLÅ BANNER
+   ========================================== */
+
+
+/* Det blå banner øverst på administrationssiden */
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--primary);
+    color: var(--white);
+    padding: 18px 30px;
+}
+
+
+/* Placering af logo og overskrift */
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+
+/* Størrelse på Fog-logoet */
+
+.admin-logo {
+    width: 65px;
+    height: auto;
+}
+
+
+/* Overskriften CARPORT */
+
+.admin-brand h2 {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+
+/* Lille tekst under overskriften */
+
+.admin-brand p {
+    font-size: 13px;
+    color: #cbdfee;
+    margin-top: 4px;
+}
+
+
+/* Administratorens oplysninger øverst til højre */
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+/* Størrelse på brugerikonet */
+
+.admin-user svg {
+    width: 28px;
+    height: 28px;
+}
+
+
+/* Navn eller rolle på den bruger, der er logget ind */
+
+.admin-user-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+/* Log ud-knappen */
+
+.logout-link {
+    display: block;
+    font-size: 13px;
+    color: #cbdfee;
+    margin-top: 5px;
+}
+
+
+.logout-link:hover {
+    color: var(--white);
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   3. SIDENS OVERORDNEDE LAYOUT
+   ========================================== */
+
+
+/* Placerer sidemenuen og hovedindholdet
+   ved siden af hinanden med Flexbox */
+
+.admin-layout {
+    display: flex;
+    min-height: calc(100vh - 150px);
+}
+
+
+/* ==========================================
+   4. SIDEMENU
+   ========================================== */
+
+
+/* Den mørkeblå menu i venstre side */
+
+.sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background: var(--primary-dark);
+    color: var(--white);
+    padding: 25px 16px;
+}
+
+
+/* Den lille MENU-overskrift */
+
+.sidebar-title {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: #9ebed6;
+    margin: 0 12px 20px;
+}
+
+
+/* Placering af menupunkterne under hinanden */
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+
+/* Udseende på de enkelte menupunkter */
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px;
+    border-radius: 5px;
+    font-size: 15px;
+}
+
+
+/* Størrelse på ikonerne i sidemenuen */
+
+.sidebar-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+
+/* Markering af den aktive side
+   og når musen holdes over et menupunkt */
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #235b86;
+}
+
+
+/* ==========================================
+   5. HOVEDINDHOLD
+   ========================================== */
+
+
+/* Området til højre for sidemenuen */
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+
+/* Hovedoverskriften på dashboardet */
+
+.page-title {
+    font-size: 30px;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+}
+
+
+/* Velkomsttekst under overskriften */
+
+.page-description {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+}
+
+
+/* ==========================================
+   6. STATUSKORT
+   ========================================== */
+
+
+/* Placerer de fire statuskort ved siden af hinanden */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+
+/* Udseende på hvert statuskort */
+
+.stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 24px;
+}
+
+
+/* Placering af tal og ikon */
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+
+/* Det store tal på statuskortet */
+
+.stat-number {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+
+/* Ikonerne på statuskortene */
+
+.stat-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--primary);
+}
+
+
+/* Teksten under tallet */
+
+.stat-label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* Orange farve til forespørgsler under behandling */
+
+.stat-orange .stat-number,
+.stat-orange .stat-icon {
+    color: var(--orange);
+}
+
+
+/* Grøn farve til accepterede ordrer */
+
+.stat-green .stat-number,
+.stat-green .stat-icon {
+    color: var(--green);
+}
+
+
+/* ==========================================
+   7. FORESPØRGSLER
+   ========================================== */
+
+
+/* Den hvide boks omkring forespørgslerne */
+
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 24px;
+}
+
+
+/* Overskriften over tabellen */
+
+.panel-title {
+    font-size: 21px;
+    color: var(--primary-dark);
+    margin-bottom: 22px;
+}
+
+
+/* ==========================================
+   8. SØGEFELT OG STATUSFILTER
+   ========================================== */
+
+
+/* Placerer søgefelt og filter ved siden af hinanden */
+
+.filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+
+/* Boksen omkring søgefeltet */
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 10px 14px;
+}
+
+
+/* Søgeikonet */
+
+.search-box svg {
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+}
+
+
+/* Selve inputfeltet til søgning */
+
+.search-box input {
+    width: 100%;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+}
+
+
+/* Dropdown-menu til valg af status */
+
+.status-filter {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   9. TABEL MED FORESPØRGSLER
+   ========================================== */
+
+
+/* Gør det muligt at scrolle tabellen vandret
+   på mindre skærme */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+
+/* Tabellens generelle udseende */
+
+.request-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+
+/* Overskrifterne i tabellen */
+
+.request-table th {
+    background: var(--background);
+    color: var(--muted);
+    font-weight: bold;
+    padding: 15px;
+    white-space: nowrap;
+}
+
+
+/* De enkelte felter i tabellen */
+
+.request-table td {
+    padding: 18px 15px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+
+/* Fremhæver rækken, når musen holdes over den */
+
+.request-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+
+/* Forespørgslens ID */
+
+.request-id {
+    font-weight: bold;
+    color: var(--primary);
+}
+
+
+/* ==========================================
+   10. STATUS PÅ FORESPØRGSLER
+   ========================================== */
+
+
+/* Fælles udseende for alle statusmarkeringer */
+
+.status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+
+/* Ny forespørgsel */
+
+.status-new {
+    background: #e3effa;
+    color: var(--primary);
+}
+
+
+/* Forespørgsel under behandling */
+
+.status-progress {
+    background: #fff1d6;
+    color: #94620f;
+}
+
+
+/* Tilbud sendt til kunden */
+
+.status-offer {
+    background: #e9edf1;
+    color: var(--muted);
+}
+
+
+/* Accepteret ordre */
+
+.status-accepted {
+    background: #e2f2e8;
+    color: var(--green);
+}
+
+
+/* Afvist forespørgsel */
+
+.status-rejected {
+    background: #fbe5e5;
+    color: #a52c2c;
+}
+
+
+/* ==========================================
+   11. KNAPPER OG LINKS
+   ========================================== */
+
+
+/* Den blå knap til at åbne en forespørgsel */
+
+.btn-primary {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    border-radius: 4px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+/* Gør knappen mørkere ved hover */
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
+
+
+/* Midlertidigt deaktiverede knapper */
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Området under tabellen */
+
+.panel-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* Link til alle forespørgsler */
+
+.view-all {
+    color: var(--primary);
+    font-weight: bold;
+}
+
+
+.view-all:hover {
+    text-decoration: underline;
+}
+
+
+/* Markering ved brug af tastaturet */
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   12. FOOTER
+   ========================================== */
+
+
+/* Den nederste del af administrationssiden */
+
+.admin-footer {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    text-align: center;
+    padding: 18px;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   13. RESPONSIVT DESIGN
+   ========================================== */
+
+
+/* På mindre computerskærme og tablets
+   placeres statuskortene i to kolonner */
+
+@media (max-width: 1100px) {
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-main {
+        padding: 24px;
+    }
+
+    .sidebar {
+        width: 200px;
+    }
+}
+
+
+/* Tilpasning til mobiltelefoner */
+
+@media (max-width: 700px) {
+
+    /* Mindre header */
+
+    .admin-header {
+        padding: 14px 16px;
+    }
+
+    .admin-logo {
+        width: 45px;
+    }
+
+    .admin-brand h2 {
+        font-size: 16px;
+    }
+
+    .admin-user svg {
+        display: none;
+    }
+
+    /* Menuen placeres over hovedindholdet */
+
+    .admin-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .sidebar-title {
+        display: none;
+    }
+
+    /* Menupunkterne placeres vandret */
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar-link {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    /* Mindre afstand til skærmens kanter */
+
+    .admin-main {
+        padding: 16px;
+    }
+
+    .page-title {
+        font-size: 25px;
+    }
+
+    /* Mindre statuskort */
+
+    .stats-grid {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-number {
+        font-size: 26px;
+    }
+
+    .stat-label {
+        font-size: 12px;
+    }
+
+    /* Søgefelt og filter placeres under hinanden */
+
+    .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .panel-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
