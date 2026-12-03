@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <!-- Grundlæggende opsætning af hjemmesiden -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Hjemmesidens titel i browseren -->
+    <title>Fog | Carport</title>
+
+    <!-- Tilkobling af CSS gennem Thymeleaf -->
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     HEADER MED LOGO OG LOGIN
+     ========================================== -->
+
+<header class="site-header">
+
+    <div class="container header-content">
+
+        <!-- Fog-logo og navn på hjemmesiden -->
+        <a class="brand" th:href="@{/}">
+
+            <img class="logo"
+                 th:src="@{/images/fog-logo.png}"
+                 alt="Fog logo">
+
+            <span class="brand-name">CARPORT</span>
+
+        </a>
+
+        <!-- Knap til login -->
+        <a class="login-link" th:href="@{/login}">
+            Log ind / Opret bruger
+        </a>
+
+    </div>
+
+
+    <!-- ==========================================
+         NAVIGATIONSMENU
+         ========================================== -->
+
+    <nav class="main-nav">
+
+        <ul class="container nav-links">
+
+            <!-- Link tilbage til forsiden -->
+            <li>
+                <a th:href="@{/}" aria-current="page">
+                    Forside
+                </a>
+            </li>
+
+            <!-- Link til vores carportkonfigurator -->
+            <li>
+                <a th:href="@{/carport}">
+                    Design din carport
+                </a>
+            </li>
+
+            <!-- Eksternt link til Fogs standardcarporte -->
+            <li>
+                <a href="https://www.johannesfog.dk/soegning?q=carport"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Færdigbygget carporte
+                </a>
+            </li>
+
+            <!-- Link til rådgivningssektionen -->
+            <li>
+                <a href="#contact">Kontakt</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+</header>
+
+
+<!-- Hjemmesidens primære indhold -->
+
+<main>
+
+    <!-- ==========================================
+         STORT CARPORTBILLEDE OG BLÅT BANNER
+         ========================================== -->
+
+    <section class="hero">
+
+        <!-- Det store billede på forsiden -->
+        <img class="hero-image"
+             th:src="@{/images/carport-banner.jpg}"
+             alt="Carport i træ med fladt tag">
+
+        <!-- Det blå tekstområde under billedet -->
+        <div class="hero-content">
+
+            <div class="container">
+
+                <!-- Lille tekst over hovedoverskriften -->
+                <p class="hero-eyebrow">
+                    Fra drøm til virkelighed!
+                </p>
+
+                <!-- Hjemmesidens hovedoverskrift -->
+                <h1>En carport, der passer til dit hjem</h1>
+
+                <!-- Introduktion til hjemmesiden -->
+                <p>
+                    Skræddersy din helt egen carport efter dine ønsker og behov.
+                    Vi har fagfolk som hjælper dig igennem hele projektet fra idé
+                    til færdigt tilbud.
+                </p>
+
+                <!-- Knap til carportkonfiguratoren -->
+                <a class="btn btn-light" th:href="@{/carport}">
+                    Design din carport her →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         DE TO CARPORTMULIGHEDER
+         ========================================== -->
+
+    <section class="section">
+
+        <div class="container">
+
+            <!-- Overskrift over de to kort -->
+            <h2 class="section-title">
+                Find den rette carport til dig
+            </h2>
+
+            <div class="carport-grid">
+
+                <!-- KORT 1: Skræddersy din carport -->
+
+                <article class="carport-card">
+
+                    <img class="card-image"
+                         th:src="@{/images/carport-design.jpg}"
+                         alt="Tegning af en carport">
+
+                    <div class="card-content">
+
+                        <h3>Skræddersy din carport</h3>
+
+                        <p>
+                            Design en carport, der passer til dit hjem,
+                            og få et personligt tilbud.
+                        </p>
+
+                        <!-- Knap til vores egen carportside -->
+                        <a class="btn btn-primary"
+                           th:href="@{/carport}">
+                            Design din carport
+                        </a>
+
+                    </div>
+
+                </article>
+
+
+                <!-- KORT 2: Fogs standardcarporte -->
+
+                <article class="carport-card">
+
+                    <img class="card-image"
+                         th:src="@{/images/carport-standard.jpg}"
+                         alt="Standardcarport fra Fog">
+
+                    <div class="card-content">
+
+                        <h3>Standardcarporte</h3>
+
+                        <p>
+                            Gå på opdagelse i Fogs eksisterende
+                            udvalg af carportløsninger, og find
+                            inspiration til dit næste projekt.
+                        </p>
+
+                        <!-- Knap til Fogs eksisterende hjemmeside -->
+                        <a class="btn btn-outline"
+                           href="https://www.johannesfog.dk/soegning?q=carport"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Se udvalget ↗
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ==========================================
+         FRA IDÉ TIL DIN NYE CARPORT
+         ========================================== -->
+
+    <section class="section process-section">
+
+        <div class="container">
+
+            <h2 class="section-title">
+                Fra idé til din nye carport
+            </h2>
+
+            <div class="process-grid">
+
+
+                <!-- TRIN 1: Design -->
+
+                <article class="process-step">
+
+                    <div class="step-icon">
+
+                        <!-- Lineal-ikon lavet med SVG -->
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+
+                            <path d="M3 16 L16 3 L21 8 L8 21 Z"/>
+                            <path d="M7 12 L10 15"/>
+                            <path d="M10 9 L13 12"/>
+                            <path d="M13 6 L16 9"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="step-number">01</span>
+
+                    <h3>Design</h3>
+
+                    <p>
+                        Vælg de mål, der passer til dit hjem,
+                        og send os din forespørgsel.
+                    </p>
+
+                </article>
+
+
+                <!-- TRIN 2: Personlig rådgivning -->
+
+                <article class="process-step">
+
+                    <div class="step-icon">
+
+                        <!-- Samtale-ikon lavet med SVG -->
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+
+                            <path d="M3 3 H21 V16 H9 L3 21 Z"/>
+                            <path d="M7 7 H17"/>
+                            <path d="M7 11 H14"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="step-number">02</span>
+
+                    <h3>Rådgivning</h3>
+
+                    <p>
+                        En af vores fagfolk kontakter dig
+                        og gennemgår dine ønsker sammen med dig.
+                    </p>
+
+                </article>
+
+
+                <!-- TRIN 3: Kunden modtager et tilbud -->
+
+                <article class="process-step">
+
+                    <div class="step-icon">
+
+                        <!-- Dokument-ikon lavet med SVG -->
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.5"
+                             aria-hidden="true">
+
+                            <path d="M5 2 H14 L19 7 V22 H5 Z"/>
+                            <path d="M14 2 V7 H19"/>
+                            <path d="M8 14 L11 17 L16 12"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="step-number">03</span>
+
+                    <h3>Få et tilbud</h3>
+
+                    <p>
+                        Du modtager et personligt tilbud
+                        på din carport, tilpasset dine behov.
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!--PERSONLIG RÅDGIVNING -->
+
+    <section class="section advice-section" id="contact">
+
+        <div class="container">
+
+            <!-- Rådgivningsikon -->
+            <div class="step-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     aria-hidden="true">
+
+                    <path d="M3 13 V11 A9 9 0 0 1 21 11 V13"/>
+                    <rect x="3" y="12" width="4" height="7" rx="1"/>
+                    <rect x="17" y="12" width="4" height="7" rx="1"/>
+                    <path d="M19 19 Q19 22 12 22"/>
+
+                </svg>
+
+            </div>
+
+            <h2>Vi hjælper dig i mål</h2>
+
+            <p>
+                Du behøver ikke være ekspert i carporte.
+                Vores fagfolk gennemgår dine ønsker sammen med dig,
+                så vi finder den rette løsning, inden du modtager
+                et tilbud.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER - BUNDEN AF HJEMMESIDEN-->
+
+<footer class="site-footer">
+
+    <div class="container">
+
+        <h2>Fog | Carport</h2>
+
+        <div class="footer-grid">
+
+
+            <!-- Venstre kolonne med genveje -->
+
+            <div>
+
+                <h3>Genveje</h3>
+
+                <ul class="footer-links">
+
+                    <li>
+                        <a th:href="@{/carport}">
+                            Design din carport
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.johannesfog.dk/soegning?q=carport"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Standardcarporte
+                        </a>
+                    </li>
+
+                    <li>
+                        <a th:href="@{/login}">
+                            Log ind / Opret bruger
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- Højre kolonne med kundeservice -->
+
+            <div>
+
+                <h3>Kundeservice</h3>
+
+                <ul class="footer-links">
+
+                    <li>
+                        <a href="#contact">
+                            Kontakt og rådgivning
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="https://www.johannesfog.dk/"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Besøg Fog
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- Nederste del af footeren -->
+
+            <div class="footer-bottom">
+
+                <p>Johannes Fog A/S · Carportunivers</p>
+
+                <!-- Diskret adgang til administrationssystemet -->
+
+                <a class="employee-login" th:href="@{/admin}">
+                    Medarbejderlogin
+                </a>
+
+            </div>
+
+
+
+    </div>
+
+</footer>
+
+</body>
+</html>

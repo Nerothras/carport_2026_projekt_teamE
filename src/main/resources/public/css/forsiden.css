@@ -1,0 +1,833 @@
+/* ==========================================
+   FOG CARPORT - FORSIDE
+   ========================================== */
+
+
+/* ==========================================
+   1. FARVER OG GENERELLE INDSTILLINGER
+   ========================================== */
+
+/* Variabler til hjemmesidens farver */
+
+:root {
+    --primary: #00477f;
+    --primary-dark: #00365f;
+    --background: #f2f4f6;
+    --white: #ffffff;
+    --text: #263442;
+    --muted: #526170;
+    --border: #dce2e7;
+    --max-width: 1200px;
+}
+
+
+/* Medregner padding og border i elementernes størrelse */
+
+* {
+    box-sizing: border-box;
+}
+
+
+/* Hjemmesidens grundlæggende udseende */
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--white);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+
+/* Generelt udseende på overskrifter */
+
+h1, h2, h3 {
+    color: var(--primary-dark);
+    line-height: 1.2;
+    margin-top: 0;
+}
+
+
+h1 {
+    font-size: clamp(32px, 4vw, 48px);
+}
+
+
+h2 {
+    font-size: clamp(26px, 3vw, 36px);
+}
+
+
+h3 {
+    font-size: 22px;
+}
+
+
+/* Generel afstand omkring tekst */
+
+p {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+
+/* Fjerner understregning fra links */
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+
+/* Sørger for at billeder ikke bliver bredere
+   end deres omkringliggende element */
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+
+/* Samme skrifttype på knapper og inputfelter */
+
+button, input, select {
+    font: inherit;
+}
+
+
+/* Markering ved navigation med tastaturet */
+
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+
+/* ==========================================
+   2. CONTAINER OG SEKTIONER
+   ========================================== */
+
+
+/* Holder hjemmesidens indhold centreret
+   med en maksimal bredde */
+
+.container {
+    width: min(var(--max-width), calc(100% - 48px));
+    margin-inline: auto;
+}
+
+
+/* Standardafstand mellem hjemmesidens sektioner */
+
+.section {
+    padding: 64px 0;
+}
+
+
+/* Centreret overskrift til sektioner */
+
+.section-title {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+
+
+/* ==========================================
+   4. HEADER MED LOGO OG LOGIN
+   ========================================== */
+
+
+/* Hjemmesidens øverste header */
+
+.site-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+}
+
+
+/* Flexbox placerer logo til venstre
+   og login til højre */
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 0;
+}
+
+
+/* Placering af logo og virksomhedsnavn */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+
+/* Størrelse på Fog-logoet */
+
+.logo {
+    width: 76px;
+    height: auto;
+}
+
+
+/* Teksten ved siden af Fog-logoet */
+
+.brand-name {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+
+/* Kundens login-link */
+
+.login-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: bold;
+}
+
+
+.login-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   5. NAVIGATIONSMENU
+   ========================================== */
+
+
+/* Den blå navigationsbjælke fylder hele skærmen */
+
+.main-nav {
+    background: var(--primary);
+    color: var(--white);
+}
+
+
+/* Flexbox placerer menupunkterne vandret.
+   Menuen centreres med samme bredde
+   som resten af hjemmesidens indhold. */
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 32px;
+
+    width: min(var(--max-width), calc(100% - 48px));
+
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+}
+
+
+/* Hvis navigationen allerede ligger i en container,
+   undgår vi at tilføje ekstra afstand til kanterne */
+
+.main-nav .container .nav-links {
+    width: 100%;
+}
+
+
+/* Udseende på menupunkterne */
+
+.nav-links a {
+    display: block;
+    padding: 15px 0;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+
+/* Fremhæver menupunkt ved hover */
+
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   6. KNAPPER
+   ========================================== */
+
+
+/* Fælles design for hjemmesidens knapper */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 13px 24px;
+
+    border: 2px solid transparent;
+    border-radius: 4px;
+
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+
+    cursor: pointer;
+
+    transition:
+            background-color 0.2s ease,
+            color 0.2s ease,
+            border-color 0.2s ease;
+}
+
+
+/* Primær blå knap */
+
+.btn-primary {
+    background: var(--primary);
+    color: var(--white);
+    border-color: var(--primary);
+}
+
+
+.btn-primary:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+
+/* Hvid knap med blå kant */
+
+.btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+
+.btn-outline:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+
+/* Hvid knap til sektioner med blå baggrund */
+
+.btn-light {
+    background: var(--white);
+    color: var(--primary);
+    border-color: var(--white);
+}
+
+
+.btn-light:hover {
+    background: var(--background);
+    border-color: var(--background);
+}
+
+
+/* ==========================================
+   7. HERO - DET STORE CARPORTBILLEDE
+   ========================================== */
+
+
+/* Det store billede øverst på forsiden */
+
+.hero-image {
+    width: 100%;
+    height: clamp(240px, 35vw, 460px);
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* Den blå tekstsektion under billedet */
+
+.hero-content {
+    background: var(--primary);
+    color: var(--white);
+    padding: 48px 0;
+}
+
+
+/* Overskriften i hero-sektionen */
+
+.hero-content h1 {
+    color: var(--white);
+    margin-bottom: 16px;
+}
+
+
+/* Den lille tekst over hovedoverskriften */
+
+.hero-eyebrow {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+
+/* Beskrivende tekst i hero-sektionen */
+
+.hero-content p {
+    max-width: 700px;
+    margin-bottom: 24px;
+}
+
+
+/* ==========================================
+   8. DESIGN SELV OG STANDARDCARPORTE
+   ========================================== */
+
+
+/* CSS Grid placerer de to carportkort
+   ved siden af hinanden */
+
+.carport-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+}
+
+
+/* Udseende på hvert carportkort */
+
+.carport-card {
+    display: flex;
+    flex-direction: column;
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    overflow: hidden;
+}
+
+
+/* Billederne i de to carportkort */
+
+.card-image {
+    width: 100%;
+    aspect-ratio: 5 / 3;
+    object-fit: cover;
+}
+
+
+/* Tekstområdet under hvert billede */
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    flex: 1;
+    padding: 28px;
+}
+
+
+/* Overskrifter i carportkortene */
+
+.card-content h3 {
+    margin-bottom: 12px;
+}
+
+
+/* Beskrivende tekst i carportkortene */
+
+.card-content p {
+    color: var(--muted);
+    margin-bottom: 24px;
+}
+
+
+/* Sørger for at knapperne placeres
+   nederst i begge kort */
+
+.card-content .btn {
+    margin-top: auto;
+}
+
+
+/* ==========================================
+   9. SÅDAN FUNGERER DET
+   ========================================== */
+
+
+/* Baggrund på sektionen med de tre trin */
+
+.process-section {
+    background: var(--background);
+}
+
+
+/* CSS Grid placerer de tre trin ved siden af hinanden */
+
+.process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+}
+
+
+/* Udseende på hvert trin */
+
+.process-step {
+    text-align: center;
+    padding: 24px;
+}
+
+
+/* Den runde baggrund omkring ikonerne */
+
+.step-icon {
+    display: grid;
+    place-items: center;
+
+    width: 76px;
+    height: 76px;
+
+    margin: 0 auto 20px;
+
+    background: var(--white);
+    color: var(--primary);
+
+    border: 1px solid var(--border);
+    border-radius: 50%;
+}
+
+
+/* Størrelse på SVG-ikonerne */
+
+.step-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+
+/* Nummeret til hvert trin */
+
+.step-number {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+
+
+/* Overskriften på hvert trin */
+
+.process-step h3 {
+    margin-bottom: 12px;
+}
+
+
+/* Beskrivende tekst til hvert trin */
+
+.process-step p {
+    color: var(--muted);
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   10. KONTAKT OG RÅDGIVNING
+   ========================================== */
+
+
+/* Sektionen med information om rådgivning */
+
+.advice-section {
+    background: var(--white);
+    text-align: center;
+}
+
+
+/* Holder teksten centreret og læsevenlig */
+
+.advice-section p {
+    max-width: 750px;
+    margin: 0 auto 24px;
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   11. FOOTER - BUNDEN AF FORSIDEN
+   ========================================== */
+
+
+/* Footerens baggrund og tekstfarve */
+
+.site-footer {
+    background: var(--primary-dark);
+    color: var(--white);
+    padding: 40px 0 16px;
+}
+
+
+/* Overskrifter i footeren */
+
+.site-footer h2,
+.site-footer h3 {
+    color: var(--white);
+}
+
+
+/* CSS Grid placerer Genveje og Kundeservice
+   i to kolonner */
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+}
+
+
+/* Placerer footerens links under hinanden */
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+
+/* Udseende på links i footeren */
+
+.footer-links a {
+    color: var(--white);
+    text-decoration: none;
+}
+
+
+/* Understregning når musen holdes over et link */
+
+.footer-links a:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   12. NEDERSTE DEL AF FOOTEREN
+   ========================================== */
+
+
+/* Grid-column sørger for, at den nederste del
+   fylder begge kolonner i footeren.
+
+   Flexbox placerer virksomhedens tekst til venstre
+   og medarbejderlogin helt ude til højre. */
+
+.footer-bottom {
+    grid-column: 1 / -1;
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 32px;
+    padding-top: 16px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+
+    font-size: 13px;
+}
+
+
+/* Fjerner ekstra afstand omkring teksten,
+   så begge elementer står i samme højde */
+
+.footer-bottom p {
+    margin: 0;
+}
+
+
+/* ==========================================
+   13. MEDARBEJDERLOGIN
+   ========================================== */
+
+
+/* Diskret link nederst i højre hjørne */
+
+.employee-login {
+    font-size: 12px;
+    color: #a6bfd3;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+
+/* Fremhæver linket når musen holdes over det */
+
+.employee-login:hover {
+    color: var(--white);
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   14. RESPONSIVT DESIGN
+   ========================================== */
+
+
+/* Tilpasning til mobiltelefoner */
+
+@media (max-width: 700px) {
+
+
+    /* Mindre afstand til skærmens kanter */
+
+    .container {
+        width: calc(100% - 32px);
+    }
+
+
+    /* Mindre afstand mellem sektionerne */
+
+    .section {
+        padding: 40px 0;
+    }
+
+
+    /* Tilpasning af header */
+
+    .header-content {
+        padding: 16px 0;
+        gap: 12px;
+    }
+
+
+    /* Mindre logo på mobil */
+
+    .logo {
+        width: 55px;
+    }
+
+
+    /* Mindre tekst ved siden af logoet */
+
+    .brand-name {
+        font-size: 18px;
+    }
+
+
+    /* Mindre login-link */
+
+    .login-link {
+        font-size: 13px;
+    }
+
+
+    /* Tilpasning af navigationsmenuen.
+       Bevarer afstand til skærmens kanter. */
+
+    .nav-links {
+        width: calc(100% - 32px);
+        gap: 8px 20px;
+    }
+
+
+    /* Mindre tekst og afstand i navigationsmenuen */
+
+    .nav-links a {
+        font-size: 13px;
+        padding: 10px 0;
+    }
+
+
+    /* Tilpasning af hero-sektionen */
+
+    .hero-content {
+        padding: 32px 0;
+    }
+
+
+    /* Carportkortene placeres under hinanden */
+
+    .carport-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+
+    /* Mindre afstand inde i carportkortene */
+
+    .card-content {
+        padding: 22px;
+    }
+
+
+    /* De tre trin placeres under hinanden */
+
+    .process-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+
+    /* Mindre afstand omkring hvert trin */
+
+    .process-step {
+        padding: 16px;
+    }
+
+
+    /* Footerens kolonner placeres under hinanden */
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+
+    /* Virksomhedens tekst og medarbejderlogin
+       centreres på mobiltelefoner */
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+    }
+
+}
+
+
+/* ==========================================
+   15. TILGÆNGELIGHED
+   ========================================== */
+
+
+/* Fjerner animationer for brugere,
+   der har valgt reduceret bevægelse */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+
+}
