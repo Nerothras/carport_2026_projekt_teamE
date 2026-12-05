@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Opret bruger</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card">
+
+            <h1>Opret bruger</h1>
+            <p class="auth-intro">Vi bruger dit telefonnummer, hvis vi har spørgsmål til din carport.</p>
+
+            <!-- Generel fejlbesked, fx hvis databasen ikke svarer -->
+            <p class="form-error" th:if="${error != null and errorField == null}" th:text="${error}">Fejl</p>
+
+            <!-- Felterne beholder deres værdi, hvis formularen vises igen efter en fejl.
+                 Passwordet sendes aldrig tilbage til browseren -->
+            <form method="post" th:action="@{/register}" class="auth-form" novalidate>
+
+                <label for="name">Navn</label>
+                <input id="name" name="name" type="text" autocomplete="name" required
+                       th:value="${form != null and form['name'] != null ? form['name'][0] : ''}">
+                <p class="form-error" th:if="${errorField == 'name'}" th:text="${error}"></p>
+
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required
+                       th:value="${form != null and form['email'] != null ? form['email'][0] : ''}">
+                <p class="form-error" th:if="${errorField == 'email'}" th:text="${error}"></p>
+
+                <label for="phone">Telefonnummer</label>
+                <input id="phone" name="phone" type="tel" autocomplete="tel" required
+                       th:value="${form != null and form['phone'] != null ? form['phone'][0] : ''}">
+                <p class="form-error" th:if="${errorField == 'phone'}" th:text="${error}"></p>
+
+                <label for="address">Adresse</label>
+                <input id="address" name="address" type="text" autocomplete="street-address" required
+                       th:value="${form != null and form['address'] != null ? form['address'][0] : ''}">
+                <p class="form-error" th:if="${errorField == 'address'}" th:text="${error}"></p>
+
+                <div class="form-row">
+                    <div>
+                        <label for="zip">Postnummer</label>
+                        <input id="zip" name="zip" type="text" inputmode="numeric" maxlength="4"
+                               autocomplete="postal-code" required
+                               th:value="${form != null and form['zip'] != null ? form['zip'][0] : ''}">
+                        <p class="form-error" th:if="${errorField == 'zip'}" th:text="${error}"></p>
+                    </div>
+                    <div>
+                        <label for="city">By</label>
+                        <input id="city" name="city" type="text" autocomplete="address-level2" required
+                               th:value="${form != null and form['city'] != null ? form['city'][0] : ''}">
+                        <p class="form-error" th:if="${errorField == 'city'}" th:text="${error}"></p>
+                    </div>
+                </div>
+
+                <label for="password">Password (mindst 8 tegn)</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" required>
+                <p class="form-error" th:if="${errorField == 'password'}" th:text="${error}"></p>
+
+                <button type="submit" class="btn btn-primary">Opret bruger</button>
+
+            </form>
+
+            <p class="auth-switch">
+                Har du allerede en bruger? <a th:href="@{/login}">Log ind</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

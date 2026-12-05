@@ -22,70 +22,8 @@
      HEADER MED LOGO OG LOGIN
      ========================================== -->
 
-<header class="site-header">
-
-    <div class="container header-content">
-
-        <!-- Fog-logo og navn på hjemmesiden -->
-        <a class="brand" th:href="@{/}">
-
-            <img class="logo"
-                 th:src="@{/images/fog-logo.png}"
-                 alt="Fog logo">
-
-            <span class="brand-name">CARPORT</span>
-
-        </a>
-
-        <!-- Knap til login -->
-        <a class="login-link" th:href="@{/login}">
-            Log ind / Opret bruger
-        </a>
-
-    </div>
-
-
-    <!-- ==========================================
-         NAVIGATIONSMENU
-         ========================================== -->
-
-    <nav class="main-nav">
-
-        <ul class="container nav-links">
-
-            <!-- Link tilbage til forsiden -->
-            <li>
-                <a th:href="@{/}" aria-current="page">
-                    Forside
-                </a>
-            </li>
-
-            <!-- Link til vores carportkonfigurator -->
-            <li>
-                <a th:href="@{/carport}">
-                    Design din carport
-                </a>
-            </li>
-
-            <!-- Eksternt link til Fogs standardcarporte -->
-            <li>
-                <a href="https://www.johannesfog.dk/soegning?q=carport"
-                   target="_blank"
-                   rel="noopener noreferrer">
-                    Færdigbygget carporte
-                </a>
-            </li>
-
-            <!-- Link til rådgivningssektionen -->
-            <li>
-                <a href="#contact">Kontakt</a>
-            </li>
-
-        </ul>
-
-    </nav>
-
-</header>
+<!-- Fælles header med logo, login og menu -->
+<header th:replace="~{fragments/header :: header}"></header>
 
 
 <!-- Hjemmesidens primære indhold -->
@@ -454,7 +392,7 @@
 
                 <!-- Diskret adgang til administrationssystemet -->
 
-                <a class="employee-login" th:href="@{/admin}">
+                <a class="employee-login" th:href="@{/login}">
                     Medarbejderlogin
                 </a>
 

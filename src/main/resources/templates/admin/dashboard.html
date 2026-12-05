@@ -29,7 +29,7 @@
 
     <!-- Fog-logo og overskrift -->
 
-    <a class="admin-brand" th:href="@{/admin}">
+    <a class="admin-brand" th:href="@{/sales}">
 
         <img class="admin-logo"
              th:src="@{/images/fog-logo.png}"
@@ -62,17 +62,17 @@
 
         <div>
 
-            <!-- Administratorens navn tilkobles senere -->
+            <!-- Navnet på den medarbejder, der er logget ind -->
 
-            <p class="admin-user-name">
+            <p class="admin-user-name" th:text="${currentUser.name}">
                 Administrator
             </p>
 
-            <!-- Log ud-funktion tilkobles senere -->
+            <!-- Log ud -->
 
-            <span class="logout-link">
+            <a class="logout-link" th:href="@{/logout}">
                 Log ud
-            </span>
+            </a>
 
         </div>
 
@@ -102,7 +102,7 @@
             <!-- Menupunkt: Overblik -->
 
             <a class="sidebar-link active"
-               th:href="@{/admin}"
+               th:href="@{/sales}"
                aria-current="page">
 
                 <svg viewBox="0 0 24 24"

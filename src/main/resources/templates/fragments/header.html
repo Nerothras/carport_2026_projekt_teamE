@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Fælles header til kundens sider, så logo, menu og login kun står ét sted -->
+<header class="site-header" th:fragment="header">
+
+    <div class="container header-content">
+
+        <!-- Fog-logo og navn på hjemmesiden -->
+        <a class="brand" th:href="@{/}">
+
+            <img class="logo"
+                 th:src="@{/images/fog-logo.png}"
+                 alt="Fog logo">
+
+            <span class="brand-name">CARPORT</span>
+
+        </a>
+
+        <!-- Knap til login, når ingen er logget ind -->
+        <a class="login-link" th:if="${currentUser == null}" th:href="@{/login}">
+            Log ind / Opret bruger
+        </a>
+
+        <!-- Navn og log ud, når brugeren er logget ind -->
+        <a class="login-link" th:if="${currentUser != null}" th:href="@{/logout}">
+            <span th:text="${currentUser.name}">Navn</span> · Log ud
+        </a>
+
+    </div>
+
+
+    <!-- Navigationsmenu -->
+    <nav class="main-nav">
+
+        <ul class="container nav-links">
+
+            <!-- Link tilbage til forsiden -->
+            <li>
+                <a th:href="@{/}">
+                    Forside
+                </a>
+            </li>
+
+            <!-- Link til vores carportkonfigurator -->
+            <li>
+                <a th:href="@{/carport}">
+                    Design din carport
+                </a>
+            </li>
+
+            <!-- Eksternt link til Fogs standardcarporte -->
+            <li>
+                <a href="https://www.johannesfog.dk/soegning?q=carport"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Færdigbygget carporte
+                </a>
+            </li>
+
+            <!-- Link til rådgivningssektionen på forsiden -->
+            <li>
+                <a th:href="@{/#contact}">Kontakt</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+</header>
+
+</body>
+</html>

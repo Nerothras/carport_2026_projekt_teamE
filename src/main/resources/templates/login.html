@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Log ind</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card">
+
+            <h1>Log ind</h1>
+            <p class="auth-intro">Log ind for at sende en forespørgsel og følge dine ordrer.</p>
+
+            <!-- Fejlbesked, hvis login fejler -->
+            <p class="form-error" th:if="${error}" th:text="${error}">Forkert email eller password</p>
+
+            <form method="post" th:action="@{/login}" class="auth-form">
+
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required
+                       th:value="${email}">
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit" class="btn btn-primary">Log ind</button>
+
+            </form>
+
+            <p class="auth-switch">
+                Har du ikke en bruger? <a th:href="@{/register}">Opret bruger</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>
