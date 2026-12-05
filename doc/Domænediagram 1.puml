@@ -1,4 +1,6 @@
-@startuml domaenemodel-v1-tavle
+@startuml
+!pragma layout smetana
+domaenemodel-v1-tavle
 title Domænemodel v1 - kickoff-tavlen
 hide circle
 hide methods

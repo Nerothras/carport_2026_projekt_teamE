@@ -1,4 +1,6 @@
-@startuml domaenemodel-v2
+@startuml
+!pragma layout smetana
+domaenemodel-v2
 ' version 2: forslag ud fra tavlen, kickoff-noterne, CP01 og interviewet med Martin
 ' ingen metoder, ingen databasenoegler, ingen tekniske klasser
 ' attributter med / er afledte (beregnes ud fra andre vaerdier)

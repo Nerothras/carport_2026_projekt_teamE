@@ -1,0 +1,99 @@
+@startuml erd-v2
+!pragma layout smetana
+title ER-diagram v2
+hide circle
+hide methods
+skinparam shadowing false
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor White
+  BorderColor #2c5d8f
+}
+
+entity role {
+  * role_id : serial <<PK>>
+  --
+  * name : varchar <<UNIQUE>>
+}
+
+entity zip_code {
+  * zip : integer <<PK>>
+  --
+  * city : varchar
+}
+
+entity users {
+  * user_id : serial <<PK>>
+  --
+  * role_id : integer <<FK>>
+  * email : varchar <<UNIQUE>> <<CHECK>>
+  * password_hash : varchar
+  * name : varchar
+  phone : varchar
+  address : varchar
+  zip : integer <<FK>>
+}
+
+entity order_status {
+  * status_id : serial <<PK>>
+  --
+  * name : varchar <<UNIQUE>>
+}
+
+entity orders {
+  * order_id : serial <<PK>>
+  --
+  * customer_id : integer <<FK>>
+  salesperson_id : integer <<FK>>
+  * status_id : integer <<FK>>
+  * created_at : timestamp
+  * length_cm : integer <<CHECK>>
+  * width_cm : integer <<CHECK>>
+  * cost_price : numeric(10,2) <<CHECK>>
+  * sales_price : numeric(10,2) <<CHECK>>
+  offer_sent_at : timestamp
+  paid_at : timestamp
+}
+
+entity material_category {
+  * category_id : serial <<PK>>
+  --
+  * name : varchar <<UNIQUE>>
+  * price_per_meter : boolean
+}
+
+entity material {
+  * material_id : serial <<PK>>
+  --
+  * category_id : integer <<FK>>
+  * description : varchar
+  * unit : varchar
+  * price : numeric(10,2) <<CHECK>>
+}
+
+entity material_variant {
+  * variant_id : serial <<PK>>
+  --
+  * material_id : integer <<FK>>
+  length_cm : integer
+}
+
+entity bom_line {
+  * bom_line_id : serial <<PK>>
+  --
+  * order_id : integer <<FK>>
+  * variant_id : integer <<FK>>
+  * quantity : integer <<CHECK>>
+  * instruction : varchar
+}
+
+role ||--o{ users
+zip_code |o--o{ users
+users ||--o{ orders : customer_id
+users |o--o{ orders : salesperson_id
+order_status ||--o{ orders
+orders ||--|{ bom_line
+material_variant ||--o{ bom_line
+material ||--|{ material_variant
+material_category ||--o{ material
+@enduml

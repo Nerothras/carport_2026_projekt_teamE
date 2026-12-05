@@ -1,4 +1,6 @@
-@startuml erd-v1
+@startuml
+!pragma layout smetana
+erd-v1
 ' ER-diagram v1 (forslag), PostgreSQL
 title ER-diagram v1 (forslag)
 hide circle
