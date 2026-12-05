@@ -1,0 +1,86 @@
+US-1: Send forespørgsel
+Estimat: Medium | Prioritet: Skal
+
+Som kunde vil jeg kunne vælge bredde og længde på en carport med fladt tag og sende det som en forespørgsel, så Fog kan give mig et tilbud på netop den størrelse.
+
+Acceptkriterier:
+
+AC-1 Gyldig forespørgsel: Givet at jeg er logget ind som kunde og står på forespørgselssiden, når jeg vælger bredde 600 cm og længde 780 cm og trykker "Send forespørgsel", så bliver ordren gemt med status NY, og jeg ser en kvittering med ordrenummer, bredde og længde.
+AC-2 Ugyldigt mål: Givet at jeg er logget ind som kunde, når der sendes en længde uden for det tilladte interval, fx 9999 cm, så bliver der ikke gemt nogen ordre, og formularen vises igen med fejlbeskeden "Længden skal være mellem 240 og 780 cm" (UBEKRÆFTET: interval).
+AC-3 Ikke logget ind: Givet at jeg ikke er logget ind, når jeg forsøger at sende en forespørgsel, så bliver jeg sendt til login-siden, og der bliver ikke gemt nogen ordre.
+AC-4 Manglende værdi: Givet at jeg er logget ind som kunde, når der sendes en forespørgsel uden bredde, så bliver der ikke gemt nogen ordre, og jeg får fejlbeskeden "Vælg en bredde".
+
+US-2: Beregn stykliste
+Estimat: Large | Prioritet: Skal
+
+Som sælger vil jeg se en automatisk beregnet stykliste med stolper, remme og spær for en forespørgsel, så jeg ikke skal taste målene ind og regne materialerne ud, før jeg giver et tilbud.
+
+Acceptkriterier:
+
+AC-1 Stolper: Givet en forespørgsel på 600 x 780 cm, når styklisten beregnes, så indeholder den "97x97 mm. trykimp. Stolpe" i 300 cm, og ingen afstand mellem to stolper i samme side er over max spænd (UBEKRÆFTET: 310 cm giver 8 stk.).
+AC-2 Mindst 4 stolper: Givet den mindste tilladte carport, når styklisten beregnes, så indeholder den præcis 4 stolper.
+AC-3 Spær: Givet en forespørgsel på 600 x 780 cm, når styklisten beregnes, så indeholder den "45x195 mm. spærtræ ubh." som spær i 600 cm, og afstanden mellem spærene er højst den valgte max (UBEKRÆFTET: 60 cm giver 14 stk.).
+AC-4 Remme: Givet en forespørgsel på 600 x 780 cm, når styklisten beregnes, så dækker remmene mindst 780 cm i hver side med de standardlængder, der giver mindst spild.
+AC-5 Linjens indhold: Givet en beregnet stykliste, når sælgeren ser den, så har hver linje beskrivelse, længde, antal, enhed og brugsanvisning.
+AC-6 Indkøbspris: Givet 8 stolper i 300 cm og en meterpris på 50 kr., når indkøbsprisen beregnes, så bidrager stolperne med 8 x 3 x 50 = 1.200 kr., og indkøbsprisen er summen af alle linjer.
+AC-7 Manglende vare: Givet at der ikke findes en vare i databasen, der er lang nok, når styklisten beregnes, så bliver ordren ikke gemt, og der vises en fejlbesked.
+
+US-3: Send tilbud
+Estimat: Medium | Prioritet: Skal
+
+Som sælger vil jeg se nye forespørgsler med indkøbspris og dækningsgrad og sende et tilbud med en pris, jeg selv kan rette, så kunden får et tilbud, som Fog tjener det rigtige på.
+
+Acceptkriterier:
+
+AC-1 Liste: Givet at jeg er logget ind som sælger, og der findes ordrer med status NY, når jeg åbner forespørgselslisten, så ser jeg dem med ordrenummer, kunde, telefonnummer, dato og mål.
+AC-2 Foreslået pris: Givet en indkøbspris på 11.000 kr. og en standard-dækningsgrad på 39 % (UBEKRÆFTET), når jeg åbner ordren, så ser jeg en foreslået salgspris på 18.032,79 kr. og dækningsgraden 39,0 %.
+AC-3 Ret pris og send: Givet en ordre med status NY og indkøbspris 11.000 kr., når jeg skriver salgsprisen 17.000 kr. og trykker "Send tilbud", så får ordren status TILBUD_SENDT, prisen bliver gemt, dækningsgraden vises som 35,3 %, og jeg står som sælger på ordren.
+AC-4 Afvis: Givet en ordre med status NY, når jeg trykker "Afvis", så får ordren status AFVIST.
+AC-5 Ugyldig pris: Givet en ordre med status NY, når jeg sender 0, en negativ pris eller tekst, så bliver ordren ikke ændret, og jeg får en fejlbesked.
+AC-6 Kun sælger og admin: Givet at jeg er logget ind som kunde, når jeg åbner en adresse under /sales, så bliver jeg afvist og sendt til forsiden.
+
+US-4: Godkend, betal og se stykliste
+Estimat: Medium | Prioritet: Skal
+
+Som kunde vil jeg kunne godkende og betale et tilbud og derefter se styklisten, så jeg kan bygge carporten selv.
+
+Acceptkriterier:
+
+AC-1 Godkend og betal: Givet at min ordre har status TILBUD_SENDT, når jeg trykker "Godkend og betal", så får ordren status BETALT, og styklisten vises.
+AC-2 Stykliste skjult før betaling: Givet at min ordre har status NY eller TILBUD_SENDT, når jeg åbner ordren, så ser jeg mål, status og evt. pris, men ikke styklisten.
+AC-3 Andres ordrer: Givet at jeg er logget ind som kunde A, når jeg ændrer ordrenummeret i adressen til en ordre fra kunde B, så bliver jeg afvist.
+AC-4 Betal to gange: Givet at min ordre har status BETALT, når "Godkend og betal" sendes igen, så bliver status ikke ændret, og der vises en besked om, at ordren allerede er betalt.
+AC-5 Betal før tilbud: Givet at min ordre har status NY, når "Godkend og betal" sendes, så bliver status ikke ændret, og styklisten vises ikke.
+
+US-5: Se tegning
+Estimat: Medium | Prioritet: Bør
+
+Som sælger og kunde vil jeg se en tegning af carporten set ovenfra med mål, så vi kan se, om carporten passer til kundens behov.
+
+Acceptkriterier:
+
+AC-1 Tegning for sælger: Givet en ordre på 600 x 780 cm med status NY, når sælgeren åbner den, så vises en SVG-tegning med ydre mål, stolper, remme og spær.
+AC-2 Tegning for kunde: Givet at min ordre har status TILBUD_SENDT eller BETALT, når jeg åbner den, så vises samme tegning. Har ordren status NY, vises tegningen ikke for kunden.
+AC-3 Samme tal: Givet en ordre, når tegningen vises, så er antallet af stolper og spær det samme som i styklisten.
+AC-4 Mobil: Givet en skærm i iPhone 12-størrelse, når tegningen vises, så skalerer den til skærmens bredde uden vandret scroll.
+
+US-10: Ret meterpris
+Estimat: Small | Prioritet: Bør
+
+Som admin vil jeg kunne rette prisen på et materiale, så nye tilbud følger Fogs aktuelle priser, uden at en udvikler skal ind i databasen.
+
+Acceptkriterier:
+
+AC-1 Ret pris: Givet at jeg er logget ind som admin, når jeg ændrer meterprisen på "45x195 mm. spærtræ ubh." og gemmer, så bliver en ny forespørgsel beregnet med den nye pris.
+AC-2 Gamle ordrer ændres ikke: Givet en ordre, der blev beregnet før prisændringen, når sælgeren åbner den, så er indkøbsprisen den samme som før.
+AC-3 Ugyldig pris: Givet at jeg er logget ind som admin, når jeg gemmer en negativ pris eller tekst, så bliver prisen ikke ændret, og jeg får en fejlbesked.
+AC-4 Kun admin: Givet at jeg er logget ind som sælger, når jeg åbner en adresse under /admin, så bliver jeg afvist.
+
+Backlog (ikke detaljeret endnu og er ikke et must have, men skal vurderes om behov osv.)
+
+US-6 (Small): Som kunde vil jeg kunne oprette en bruger med navn, email, telefonnummer og password og logge ind, så jeg kan sende forespørgsler og følge mine ordrer. - Måske ikke bruger allievel skal afstemmes til vejledning
+US-7 (Small): Som kunde vil jeg se mine ordrer og deres status, så jeg ved, hvor langt Fog er.
+US-8 (Medium): Som sælger vil jeg se stern i styklisten, så den er komplet til en basal carport.
+US-9 (Medium): Som sælger vil jeg få en mail ved en ny forespørgsel, så jeg ikke skal holde øje med listen.
+US-11 (Small): Som admin vil jeg kunne oprette en sælger, så nye medarbejdere kan komme i gang uden en udvikler.
+US-12 (Large): Som kunde vil jeg kunne tilføje et redskabsrum med mål, så carporten passer til mit behov.

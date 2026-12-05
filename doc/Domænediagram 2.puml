@@ -1,0 +1,103 @@
+@startuml domaenemodel-v2
+' version 2: forslag ud fra tavlen, kickoff-noterne, CP01 og interviewet med Martin
+' ingen metoder, ingen databasenoegler, ingen tekniske klasser
+' attributter med / er afledte (beregnes ud fra andre vaerdier)
+title Domænemodel v2 (forslag)
+hide circle
+hide methods
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #2c5d8f
+}
+
+class Kunde {
+  navn
+  email
+  telefon
+  adresse
+}
+class Sælger {
+  navn
+  email
+}
+class Administrator {
+  navn
+  email
+}
+class Forespørgsel {
+  dato
+  status
+}
+class Carport {
+  længde
+  bredde
+  højde
+  tagtype
+}
+class Redskabsrum <<senere>> {
+  længde
+  bredde
+}
+class Tilbud {
+  salgspris
+  /dækningsgrad
+  dato
+}
+class Ordre {
+  status
+  samlet pris
+}
+class Betaling {
+  beløb
+  dato
+}
+class Stykliste {
+  /indkøbspris
+}
+class Styklistelinje {
+  antal
+  længde
+  enhed
+  beskrivelse
+}
+class Materiale {
+  betegnelse
+  kategori
+  enhed
+  pris
+}
+class Vare {
+  længde
+}
+class Tegning {
+  set ovenfra
+}
+
+Kunde "1" -- "0..*" Forespørgsel : sender >
+Sælger "0..1" -- "0..*" Forespørgsel : behandler >
+Sælger "1" -- "0..*" Tilbud : giver >
+Administrator "1..*" -- "0..*" Materiale : vedligeholder pris på >
+Forespørgsel "1" -- "1" Carport : gælder >
+Carport "1" -- "0..1" Redskabsrum : har >
+Forespørgsel "1" -- "0..1" Tilbud : besvares med >
+Tilbud "1" -- "0..1" Ordre : bliver til >
+Ordre "1" -- "0..1" Betaling : betales med >
+Carport "1" -- "1" Stykliste : bygges efter >
+Stykliste "1" *-- "1..*" Styklistelinje : består af >
+Styklistelinje "0..*" -- "1" Vare : angiver >
+Materiale "1" -- "1..*" Vare : fås som >
+Carport "1" -- "1" Tegning : vises på >
+
+note right of Materiale
+  kategori: stolpe, rem, spær, stern,
+  tagplade, beslag.
+  pris: meterpris for træ,
+  stykpris for beslag
+end note
+note bottom of Vare
+  fx 45x195 mm spærtræ ubh. i 600 cm
+end note
+@enduml

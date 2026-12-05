@@ -1,0 +1,55 @@
+@startuml domaenemodel-v1-tavle
+title Domænemodel v1 - kickoff-tavlen
+hide circle
+hide methods
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam class {
+  BackgroundColor White
+  BorderColor #2c5d8f
+}
+
+class Betaling
+class Sælger
+class Admin
+class Kunde {
+  password
+}
+class Tegning
+class Forespørgsel
+class Ordre {
+  status
+  samlet pris
+}
+class Lager
+class Tilbud
+class Mail
+class Carport {
+  længde
+  bredde
+  højde
+  skur
+}
+class Stykliste {
+  beskrivelse
+  pris
+}
+class Stolpe
+class Stern
+
+Kunde "1" -- "0..*" Ordre
+Sælger "1" -- "0..*" Ordre
+Ordre "1" -- "1" Carport
+Carport "1" -- "1" Tegning
+Carport "?" -- "?" Stykliste
+Stykliste "?" -- "?" Stolpe
+Stykliste "?" -- "?" Stern
+Tegning "?" .. "?" Forespørgsel
+Admin "1" .. "?" Lager
+
+note bottom of Mail
+  Betaling, Tilbud og Mail har ingen
+  aflæselig relation på tavlen.
+end note
+@enduml
