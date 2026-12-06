@@ -1,6 +1,7 @@
 import config.ThymeleafConfig;
 import controllers.AccessController;
 import controllers.AdminController;
+import controllers.CarportController;
 import controllers.PageController;
 import controllers.SalesController;
 import controllers.UserController;
@@ -8,8 +9,14 @@ import io.javalin.Javalin;
 // Kobler Thymeleaf på Javalin, så ctx.render kan bruge vores templates
 import io.javalin.rendering.template.JavalinThymeleaf;
 import persistence.ConnectionPool;
+import persistence.MaterialMapper;
+import persistence.OrderMapper;
 import persistence.UserMapper;
+import services.BomCalculator;
+import services.CarportValidator;
+import services.OrderService;
 import services.PasswordHasher;
+import services.PriceCalculator;
 import services.UserService;
 import services.UserValidator;
 
@@ -22,6 +29,11 @@ public class Main { // starter programmet på port 7070
         UserMapper userMapper = new UserMapper(connectionPool);
         UserService userService = new UserService(userMapper, new UserValidator(), new PasswordHasher());
 
+        OrderMapper orderMapper = new OrderMapper(connectionPool);
+        MaterialMapper materialMapper = new MaterialMapper(connectionPool);
+        OrderService orderService = new OrderService(orderMapper, materialMapper, new CarportValidator(),
+                new BomCalculator(), new PriceCalculator());
+
         Javalin app = Javalin.create(config -> { // laver serveren
             config.staticFiles.add("/public");
             config.fileRenderer(new JavalinThymeleaf(new ThymeleafConfig().templateEngine()));
@@ -31,6 +43,7 @@ public class Main { // starter programmet på port 7070
         new AccessController().addRoutes(app);
         new PageController().addRoutes(app);
         new UserController(userService).addRoutes(app);
+        new CarportController(orderService).addRoutes(app);
         new SalesController().addRoutes(app);
         new AdminController().addRoutes(app);
 

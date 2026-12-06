@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Design din carport</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card">
+
+            <h1>Design din carport</h1>
+            <p class="auth-intro">Carporten har fladt tag og fast højde. Vælg bredde og længde, så laver vi et tilbud.</p>
+
+            <!-- Fejlbesked fra serveren, fx hvis et mål er uden for det tilladte -->
+            <p class="form-error" th:if="${error}" th:text="${error}">Vælg en bredde</p>
+
+            <!-- Kunden behøver ikke være logget ind for at vælge mål -->
+            <form method="post" th:action="@{/carport}" class="auth-form">
+
+                <label for="width">Bredde</label>
+                <select id="width" name="width" required>
+                    <option value="" th:selected="${selectedWidth == null}">Vælg bredde</option>
+                    <option th:each="option : ${widthOptions}"
+                            th:value="${option}"
+                            th:text="${option} + ' cm'"
+                            th:selected="${option == selectedWidth}">600 cm</option>
+                </select>
+
+                <label for="length">Længde</label>
+                <select id="length" name="length" required>
+                    <option value="" th:selected="${selectedLength == null}">Vælg længde</option>
+                    <option th:each="option : ${lengthOptions}"
+                            th:value="${option}"
+                            th:text="${option} + ' cm'"
+                            th:selected="${option == selectedLength}">780 cm</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">Videre</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

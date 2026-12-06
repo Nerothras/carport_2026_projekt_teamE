@@ -81,12 +81,17 @@ public class UserController {
         ctx.redirect("/");
     }
 
-    // Laver en ny session ved login, så en gammel session-id ikke kan genbruges, og gemmer brugeren i den
+    // Laver en ny session ved login, så en gammel session-id ikke kan genbruges, og gemmer brugeren i den.
+    // Siden efter login og de valgte carportmål flyttes med over i den nye session, så kunden ikke skal vælge igen
     private void startSession(Context ctx, User user) {
         String redirect = ctx.sessionAttribute(SessionHelper.REDIRECT_AFTER_LOGIN);
+        Integer width = ctx.sessionAttribute(SessionHelper.CARPORT_WIDTH);
+        Integer length = ctx.sessionAttribute(SessionHelper.CARPORT_LENGTH);
         ctx.req().getSession().invalidate();
         ctx.sessionAttribute(SessionHelper.CURRENT_USER, user);
         ctx.sessionAttribute(SessionHelper.REDIRECT_AFTER_LOGIN, redirect);
+        ctx.sessionAttribute(SessionHelper.CARPORT_WIDTH, width);
+        ctx.sessionAttribute(SessionHelper.CARPORT_LENGTH, length);
     }
 
     // Finder siden brugeren skal sendes til efter login: sælger og admin til forespørgslerne,

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Kvittering</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card">
+
+            <h1>Tak for din forespørgsel</h1>
+            <p class="auth-intro">En af vores fagfolk kigger på den og kontakter dig med et tilbud.</p>
+
+            <!-- Ordrenummer og mål på den gemte ordre -->
+            <dl class="summary-list">
+                <dt>Ordrenummer</dt>
+                <dd th:text="${order.orderId}">1</dd>
+                <dt>Bredde</dt>
+                <dd th:text="${order.widthCm} + ' cm'">600 cm</dd>
+                <dt>Længde</dt>
+                <dd th:text="${order.lengthCm} + ' cm'">780 cm</dd>
+            </dl>
+
+            <a class="btn btn-primary" th:href="@{/}">Til forsiden</a>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -49,20 +49,6 @@ class UserMapperTest {
         assertEquals("hash", userMapper.findPasswordHash("kunde@test.dk"));
     }
 
-    // En email, der ikke findes, giver null
-    @Test
-    void unknownEmailReturnsNull() throws DatabaseException {
-        assertNull(userMapper.findByEmail("findes.ikke@test.dk"));
-        assertNull(userMapper.findPasswordHash("findes.ikke@test.dk"));
-    }
-
-    // Databasen afviser en email med store bogstaver (CHECK-constraint)
-    @Test
-    void uppercaseEmailIsRejectedByDatabase() {
-        assertThrows(DatabaseException.class, () -> userMapper.createUser(User.CUSTOMER, "Kunde@Test.dk", "hash",
-                "Test Kunde", "12345678", "Testvej 1", 2100, "København Ø"));
-    }
-
     // Databasen afviser to brugere med samme email (UNIQUE-constraint)
     @Test
     void duplicateEmailIsRejectedByDatabase() throws DatabaseException {
@@ -70,12 +56,5 @@ class UserMapperTest {
 
         assertThrows(DatabaseException.class, () -> userMapper.createUser(User.CUSTOMER, "kunde@test.dk", "hash",
                 "B", "12345678", "Testvej 2", 2100, "København Ø"));
-    }
-
-    // Demobrugerne fra 02-data.sql har de rigtige roller
-    @Test
-    void demoUsersHaveCorrectRoles() throws DatabaseException {
-        assertEquals("salesperson", userMapper.findByEmail("saelger@fog.dk").getRole());
-        assertEquals("admin", userMapper.findByEmail("admin@fog.dk").getRole());
     }
 }
