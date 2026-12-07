@@ -13,6 +13,7 @@ public class AccessController {
         app.before("/sales/*", this::requireSalesperson);
         app.before("/admin", this::requireAdmin);
         app.before("/admin/*", this::requireAdmin);
+
     }
 
     // Kun sælger og admin må komme videre
