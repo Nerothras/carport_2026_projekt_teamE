@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+  <!-- Grundlæggende opsætning af hjemmesiden -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Fog | Design din carport</title>
+
+  <!-- Fælles CSS til header og footer -->
+  <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+
+  <!-- CSS til carportkonfiguratoren -->
+  <link rel="stylesheet" th:href="@{/css/carport.css}">
+
+</head>
+
+<body>
+
+<!-- ==========================================
+     FÆLLES HEADER
+     ========================================== -->
+
+<header th:replace="~{fragments/header :: header}"></header>
+
+
+<!-- ==========================================
+     CARPORTKONFIGURATOR
+     ========================================== -->
+
+<main class="carport-page">
+
+  <div class="carport-container">
+
+    <!-- Navigation tilbage til forsiden -->
+
+    <nav class="breadcrumb" aria-label="Brødkrummenavigation">
+
+      <a th:href="@{/}">Forside</a>
+
+      <span aria-hidden="true">/</span>
+
+      <span aria-current="page">Design din carport</span>
+
+    </nav>
+
+
+    <!-- Introduktion til konfiguratoren -->
+
+    <section class="carport-intro">
+
+      <h1>Design din egen carport</h1>
+
+      <p>
+        Skræddersy din carport efter dine ønsker og behov.
+        Indtast dine ønskede dimensioner og se,
+        hvordan din carport kan komme til at se ud.
+      </p>
+
+    </section>
+
+
+    <!-- ==========================================
+         SIDENS TO KOLONNER
+         ========================================== -->
+
+    <div class="carport-layout">
+
+
+      <!-- ==========================================
+           VENSTRE KORT - DIMENSIONER
+           ========================================== -->
+
+      <section class="configurator-card">
+
+        <h2>Carportens dimensioner</h2>
+
+
+        <!-- Formular til beregning af carport -->
+
+        <form class="carport-form"
+              method="post"
+              th:action="@{/carport/calculate}">
+
+
+          <!-- Fejlbesked fra Java -->
+
+          <div class="error-message"
+               role="alert"
+               th:if="${errorMessage != null}"
+               th:text="${errorMessage}">
+          </div>
+
+
+          <!-- Carportens bredde -->
+
+          <div class="form-group">
+
+            <label for="width">Bredde (cm)</label>
+
+            <input type="number"
+                   id="width"
+                   name="width"
+                   min="300"
+                   max="800"
+                   step="1"
+                   placeholder="F.eks. 600"
+                   th:value="${width}"
+                   aria-describedby="width-help"
+                   required>
+
+            <p class="input-help" id="width-help">
+              Minimum 300 cm – maksimum 800 cm
+            </p>
+
+          </div>
+
+
+          <!-- Carportens længde -->
+
+          <div class="form-group">
+
+            <label for="length">Længde (cm)</label>
+
+            <input type="number"
+                   id="length"
+                   name="length"
+                   min="600"
+                   max="1000"
+                   step="1"
+                   placeholder="F.eks. 780"
+                   th:value="${length}"
+                   aria-describedby="length-help"
+                   required>
+
+            <p class="input-help" id="length-help">
+              Minimum 600 cm – maksimum 1000 cm
+            </p>
+
+          </div>
+
+
+          <!-- Carportens højde -->
+
+          <div class="form-group">
+
+            <label for="height">Højde (cm)</label>
+
+            <input type="number"
+                   id="height"
+                   name="height"
+                   min="200"
+                   max="400"
+                   step="1"
+                   placeholder="F.eks. 250"
+                   th:value="${height}"
+                   aria-describedby="height-help"
+                   required>
+
+            <p class="input-help" id="height-help">
+              Minimum 200 cm – maksimum 400 cm
+            </p>
+
+          </div>
+
+
+          <!-- Fast tagtype -->
+
+          <div class="roof-type">
+
+            <span>Tagtype</span>
+
+            <strong>Fladt tag</strong>
+
+          </div>
+
+
+          <!-- Beregningsknap nederst i kortet -->
+
+          <div class="card-actions">
+
+            <p class="form-note">
+              Alle mål indtastes i hele centimeter.
+            </p>
+
+            <button class="calculate-btn"
+                    type="submit">
+
+              Beregn min carport →
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </section>
+
+
+      <!-- ==========================================
+           HØJRE KORT - VISNING AF CARPORT
+           ========================================== -->
+
+      <section class="preview-card">
+
+        <h2>Din carport</h2>
+
+
+        <!-- ==========================================
+             VISNING INDEN BEREGNING
+             ========================================== -->
+
+        <div class="drawing-placeholder"
+             th:unless="${calculated == true}">
+
+
+          <!-- Ikon for teknisk tegning -->
+
+          <svg viewBox="0 0 64 64"
+               fill="none"
+               stroke="currentColor"
+               stroke-width="1.5"
+               aria-hidden="true">
+
+            <!-- Carportens yderkant -->
+
+            <rect x="10" y="12"
+                  width="44" height="40"/>
+
+
+            <!-- Remme -->
+
+            <line x1="10" y1="19" x2="54" y2="19"/>
+            <line x1="10" y1="45" x2="54" y2="45"/>
+
+
+            <!-- Spær -->
+
+            <line x1="18" y1="12" x2="18" y2="52"/>
+            <line x1="25" y1="12" x2="25" y2="52"/>
+            <line x1="32" y1="12" x2="32" y2="52"/>
+            <line x1="39" y1="12" x2="39" y2="52"/>
+            <line x1="46" y1="12" x2="46" y2="52"/>
+
+
+            <!-- Stolper -->
+
+            <rect x="15" y="16" width="6" height="6"
+                  fill="white"/>
+
+            <rect x="29" y="16" width="6" height="6"
+                  fill="white"/>
+
+            <rect x="43" y="16" width="6" height="6"
+                  fill="white"/>
+
+            <rect x="15" y="42" width="6" height="6"
+                  fill="white"/>
+
+            <rect x="29" y="42" width="6" height="6"
+                  fill="white"/>
+
+            <rect x="43" y="42" width="6" height="6"
+                  fill="white"/>
+
+          </svg>
+
+
+          <h3>Din carport vises her</h3>
+
+          <p>
+            Indtast dine ønskede dimensioner
+            og klik på Beregn min carport
+            for at se din personlige tegning.
+          </p>
+
+        </div>
+
+
+        <!-- ==========================================
+             VISNING EFTER BEREGNING
+             ========================================== -->
+
+        <div th:if="${calculated == true}">
+
+
+          <!-- Tekniske tegninger -->
+
+          <div class="carport-drawing">
+
+
+            <!-- Tegning set ovenfra -->
+
+            <div class="top-view">
+
+              <h3>Konstruktion set ovenfra</h3>
+
+              <!-- Dynamisk SVG genereret i Java -->
+
+              <div th:utext="${topViewSvg}"></div>
+
+            </div>
+
+
+            <!-- Tegning set fra siden -->
+
+            <div class="side-view">
+
+              <h3>Konstruktion set fra siden</h3>
+
+              <!-- Dynamisk SVG genereret i Java -->
+
+              <div th:utext="${sideViewSvg}"></div>
+
+            </div>
+
+
+            <!-- ==========================================
+                 TEGNINGSFORKLARING
+                 ========================================== -->
+
+            <div class="drawing-legend">
+
+
+              <!-- Stolper -->
+
+              <div class="legend-item">
+
+                <span class="legend-symbol legend-post"></span>
+
+                <span>Stolper</span>
+
+              </div>
+
+
+              <!-- Spær -->
+
+              <div class="legend-item">
+
+                <span class="legend-symbol legend-rafter"></span>
+
+                <span>Spær</span>
+
+              </div>
+
+
+              <!-- Remme -->
+
+              <div class="legend-item">
+
+                <span class="legend-symbol legend-beam"></span>
+
+                <span>Remme</span>
+
+              </div>
+
+
+              <!-- Stern -->
+
+              <div class="legend-item">
+
+                <span class="legend-symbol legend-fascia"></span>
+
+                <span>Stern</span>
+
+              </div>
+
+            </div>
+
+
+            <!-- Information om tegningen -->
+
+            <p class="drawing-note">
+
+              Tegningen er vejledende og gennemgås
+              af en fagperson fra Fog, inden du
+              modtager dit endelige tilbud.
+
+            </p>
+
+          </div>
+
+
+          <!-- ==========================================
+               OVERSIGT OVER CARPORTEN
+               ========================================== -->
+
+          <div class="carport-summary">
+
+            <h3>Dine valgte dimensioner</h3>
+
+
+            <!-- Bredde -->
+
+            <div class="summary-row">
+
+              <span>Bredde</span>
+
+              <strong th:text="|${width} cm|"></strong>
+
+            </div>
+
+
+            <!-- Længde -->
+
+            <div class="summary-row">
+
+              <span>Længde</span>
+
+              <strong th:text="|${length} cm|"></strong>
+
+            </div>
+
+
+            <!-- Højde -->
+
+            <div class="summary-row">
+
+              <span>Højde</span>
+
+              <strong th:text="|${height} cm|"></strong>
+
+            </div>
+
+
+            <!-- Tagtype -->
+
+            <div class="summary-row">
+
+              <span>Tagtype</span>
+
+              <strong>Fladt tag</strong>
+
+            </div>
+
+
+            <!-- Carportens samlede areal -->
+
+            <div class="summary-row summary-total">
+
+              <span>Samlet areal</span>
+
+              <strong>
+                <th:block th:text="${#numbers.formatDecimal(area, 1, 1, 'COMMA')}"></th:block> m<sup>2</sup>
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             SEND FORESPØRGSEL
+             ========================================== -->
+
+        <!-- Separat formular til afsendelse af forespørgsel -->
+
+        <form class="card-actions"
+              method="post"
+              th:action="@{/carport/request}">
+
+
+          <!-- Kundens beregnede dimensioner -->
+
+          <input type="hidden"
+                 name="width"
+                 th:value="${width}">
+
+          <input type="hidden"
+                 name="length"
+                 th:value="${length}">
+
+          <input type="hidden"
+                 name="height"
+                 th:value="${height}">
+
+
+          <!-- Knap deaktiveres indtil beregning -->
+
+          <button class="request-btn"
+                  type="submit"
+                  th:disabled="${calculated != true}">
+
+            Send forespørgsel →
+
+          </button>
+
+        </form>
+
+      </section>
+
+    </div>
+
+
+    <!-- ==========================================
+         PERSONLIG RÅDGIVNING
+         ========================================== -->
+
+    <section class="carport-advice">
+
+
+      <!-- Rådgivningsikon -->
+
+      <div class="advice-icon">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             aria-hidden="true">
+
+          <path d="M3 3 H21 V16 H9 L3 21 Z"/>
+          <path d="M7 7 H17"/>
+          <path d="M7 11 H14"/>
+
+        </svg>
+
+      </div>
+
+
+      <!-- Information om personlig kontakt -->
+
+      <div class="advice-text">
+
+        <h3>Vi hjælper dig hele vejen</h3>
+
+        <p>
+          Du behøver ikke være ekspert i carporte.
+          En af vores fagfolk kontakter dig og gennemgår
+          dine ønsker sammen med dig, så vi finder
+          den rette løsning, inden du modtager et tilbud.
+        </p>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</main>
+
+
+<!-- ==========================================
+     FOOTER
+     ========================================== -->
+
+<footer class="site-footer">
+
+  <div class="container">
+
+    <h2>Fog | Carport</h2>
+
+    <div class="footer-grid">
+
+
+      <!-- Venstre kolonne med genveje -->
+
+      <div>
+
+        <h3>Genveje</h3>
+
+        <ul class="footer-links">
+
+          <li>
+            <a th:href="@{/carport}">
+              Design din carport
+            </a>
+          </li>
+
+          <li>
+            <a href="https://www.johannesfog.dk/soegning?q=carport"
+               target="_blank"
+               rel="noopener noreferrer">
+              Standardcarporte
+            </a>
+          </li>
+
+          <li>
+            <a th:href="@{/login}">
+              Log ind / Opret bruger
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+
+      <!-- Højre kolonne med kundeservice -->
+
+      <div>
+
+        <h3>Kundeservice</h3>
+
+        <ul class="footer-links">
+
+          <li>
+            <a th:href="@{/#contact}">
+              Kontakt og rådgivning
+            </a>
+          </li>
+
+          <li>
+            <a href="https://www.johannesfog.dk/"
+               target="_blank"
+               rel="noopener noreferrer">
+              Besøg Fog
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+
+      <!-- Nederste del af footeren -->
+
+      <div class="footer-bottom">
+
+        <p>Johannes Fog A/S · Carportunivers</p>
+
+        <a class="employee-login" th:href="@{/login}">
+          Medarbejderlogin
+        </a>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</footer>
+
+</body>
+
+</html>
