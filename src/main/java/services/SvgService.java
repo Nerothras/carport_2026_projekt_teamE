@@ -1,260 +1,123 @@
 package services;
 
+import java.util.List;
+import java.util.Locale;
+
+// Laver tegningerne af carporten som SVG. Stolper og spær placeres med de samme regler som styklisten,
+// så tegningen og styklisten altid passer sammen
 public class SvgService {
 
-    private final CarportService carportService;
+    // Carportens faste højde i cm. Gruppen har valgt 250 cm
+    public static final int CARPORT_HEIGHT = 250;
 
-    // Plads omkring SVG-tegningen
-    private final int DRAWING_MARGIN = 80;
+    // Plads omkring tegningen til mål og tekst
+    private static final int DRAWING_MARGIN = 80;
 
-    // Materialernes dimensioner i centimeter
-    private final double BEAM_WIDTH = 4.5;
-    private final double RAFTER_WIDTH = 4.5;
-    private final double POST_SIZE = 9.7;
-    private final double BEAM_HEIGHT = 19.5;
+    // Materialernes mål i cm
+    private static final double BEAM_WIDTH = 4.5;
+    private static final double RAFTER_WIDTH = 4.5;
+    private static final double POST_SIZE = 9.7;
+    private static final double BEAM_HEIGHT = 19.5;
 
+    private final BomCalculator bomCalculator;
 
-    // Constructor
-    public SvgService(CarportService carportService) {
-        this.carportService = carportService;
+    // Får beregneren udefra, så tegningen bruger de samme regler som styklisten
+    public SvgService(BomCalculator bomCalculator) {
+        this.bomCalculator = bomCalculator;
     }
 
-
-    // Genererer carportens tegning set ovenfra
-    public String generateTopView(int width, int length, int height) {
-
-        carportService.validateDimensions(width, length, height);
-
+    // Tegner carporten set ovenfra. Forenden er til venstre. Målene skal være tjekket af CarportValidator først
+    public String generateTopView(int width, int length) {
         StringBuilder svg = new StringBuilder();
+        startSvg(svg, length + 2 * DRAWING_MARGIN, width + 2 * DRAWING_MARGIN, "Carport set ovenfra");
 
-        // Beregner SVG-områdets størrelse
-        int svgWidth = length + (2 * DRAWING_MARGIN);
-        int svgHeight = width + (2 * DRAWING_MARGIN);
-
-        // Starter SVG-tegningen
-        svg.append("<svg xmlns='http://www.w3.org/2000/svg' ")
-                .append("viewBox='0 0 ")
-                .append(svgWidth).append(" ")
-                .append(svgHeight)
-                .append("' role='img' ")
-                .append("aria-label='Carport set ovenfra'>");
-
-        // Tegner carportens forskellige dele
         drawBeams(svg, width, length);
         drawRafters(svg, width, length);
         drawPosts(svg, width, length);
-        drawFascia(svg, width, length);
-        drawDimensions(svg, width, length);
+        drawRectangle(svg, DRAWING_MARGIN, DRAWING_MARGIN, length, width, "svg-fascia");
+        drawText(svg, DRAWING_MARGIN + length / 2.0, DRAWING_MARGIN - 25, "Længde: " + length + " cm");
+        drawText(svg, DRAWING_MARGIN + length / 2.0, DRAWING_MARGIN + width + 45, "Bredde: " + width + " cm");
 
-        // Afslutter SVG-tegningen
         svg.append("</svg>");
-
         return svg.toString();
     }
 
+    // Tegner carporten set fra siden med den faste højde. Kun stolperne i den nærmeste side kan ses
+    public String generateSideView(int length) {
+        StringBuilder svg = new StringBuilder();
+        startSvg(svg, length + 2 * DRAWING_MARGIN, CARPORT_HEIGHT + 2 * DRAWING_MARGIN, "Carport set fra siden");
 
-    // Tegner carportens remme
+        // Stolperne står under remmen, så deres synlige højde er højden minus remmen
+        double postHeight = CARPORT_HEIGHT - BEAM_HEIGHT;
+        for (double position : bomCalculator.postPositions(length)) {
+            drawRectangle(svg, DRAWING_MARGIN + position - POST_SIZE / 2, DRAWING_MARGIN + BEAM_HEIGHT,
+                    POST_SIZE, postHeight, "svg-post");
+        }
+        drawRectangle(svg, DRAWING_MARGIN, DRAWING_MARGIN, length, BEAM_HEIGHT, "svg-beam");
+
+        drawText(svg, DRAWING_MARGIN + length / 2.0, DRAWING_MARGIN - 25, "Længde: " + length + " cm");
+        drawText(svg, DRAWING_MARGIN + length / 2.0, DRAWING_MARGIN + CARPORT_HEIGHT + 45, "Højde: " + CARPORT_HEIGHT + " cm");
+
+        svg.append("</svg>");
+        return svg.toString();
+    }
+
+    // To remme i hele længden, 35 cm inde fra hver side
     private void drawBeams(StringBuilder svg, int width, int length) {
-
-        int beamRows = carportService.calculateBeamRows();
-        int beamLength = carportService.calculateBeamLength(length);
-        int rowDistance = carportService.calculatePostRowDistance(width);
-
-        double sideOverhang = (width - rowDistance) / 2.0;
-        double beamDistance = (double) rowDistance / (beamRows - 1);
-
-        for (int i = 0; i < beamRows; i++) {
-
-            double x = DRAWING_MARGIN;
-
-            double y = DRAWING_MARGIN
-                    + sideOverhang
-                    + i * beamDistance
-                    - BEAM_WIDTH / 2;
-
-            drawRectangle(svg, x, y,
-                    beamLength, BEAM_WIDTH, "svg-beam");
+        for (double y : sideRows(width)) {
+            drawRectangle(svg, DRAWING_MARGIN, DRAWING_MARGIN + y - BEAM_WIDTH / 2, length, BEAM_WIDTH, "svg-beam");
         }
     }
 
-
-    // Tegner carportens spær
+    // Spærene fordeles med lige stor afstand fra forenden til bagenden og går over hele bredden
     private void drawRafters(StringBuilder svg, int width, int length) {
-
-        int totalRafters = carportService.calculateTotalRafters(length);
-        double rafterDistance = carportService.calculateRafterDistance(length);
-        int rafterLength = carportService.calculateRafterLength(width);
-
-        for (int i = 0; i < totalRafters; i++) {
-
-            double x = DRAWING_MARGIN
-                    + i * rafterDistance
-                    - RAFTER_WIDTH / 2;
-
-            double y = DRAWING_MARGIN;
-
-            drawRectangle(svg, x, y,
-                    RAFTER_WIDTH, rafterLength, "svg-rafter");
+        int rafters = bomCalculator.rafterCount(length);
+        double spacing = (double) length / (rafters - 1);
+        for (int i = 0; i < rafters; i++) {
+            drawRectangle(svg, DRAWING_MARGIN + i * spacing - RAFTER_WIDTH / 2, DRAWING_MARGIN, RAFTER_WIDTH, width, "svg-rafter");
         }
     }
 
-
-    // Tegner carportens stolper
+    // Stolperne står under remmene på de samme pladser, som styklisten regner med
     private void drawPosts(StringBuilder svg, int width, int length) {
-
-        int postsPerSide = carportService.calculatePostsPerSide(length);
-        int totalPosts = carportService.calculateTotalPosts(length);
-        double postDistance = carportService.calculatePostDistance(length);
-        int rowDistance = carportService.calculatePostRowDistance(width);
-        int frontOverhang = carportService.getFrontOverhang();
-
-        int postRows = totalPosts / postsPerSide;
-
-        double sideOverhang = (width - rowDistance) / 2.0;
-        double rowSpacing = (double) rowDistance / (postRows - 1);
-
-        // Gennemgår stolperækkerne
-        for (int row = 0; row < postRows; row++) {
-
-            // Gennemgår stolperne i hver række
-            for (int i = 0; i < postsPerSide; i++) {
-
-                double x = DRAWING_MARGIN
-                        + frontOverhang
-                        + i * postDistance
-                        - POST_SIZE / 2;
-
-                double y = DRAWING_MARGIN
-                        + sideOverhang
-                        + row * rowSpacing
-                        - POST_SIZE / 2;
-
-                drawRectangle(svg, x, y,
+        List<Double> positions = bomCalculator.postPositions(length);
+        for (double y : sideRows(width)) {
+            for (double x : positions) {
+                drawRectangle(svg, DRAWING_MARGIN + x - POST_SIZE / 2, DRAWING_MARGIN + y - POST_SIZE / 2,
                         POST_SIZE, POST_SIZE, "svg-post");
             }
         }
     }
 
-
-    // Tegner sternen langs carportens yderkanter
-    private void drawFascia(StringBuilder svg, int width, int length) {
-
-        drawRectangle(svg,
-                DRAWING_MARGIN,
-                DRAWING_MARGIN,
-                length,
-                width,
-                "svg-fascia");
+    // Afstanden fra carportens ene side til de to rækker med stolper og remme
+    private double[] sideRows(int width) {
+        return new double[]{BomCalculator.SIDE_OVERHANG, width - BomCalculator.SIDE_OVERHANG};
     }
 
-
-    // Viser carportens samlede længde og bredde
-    private void drawDimensions(StringBuilder svg, int width, int length) {
-
-        // Viser længden over tegningen
-        drawText(svg,
-                DRAWING_MARGIN + length / 2.0,
-                DRAWING_MARGIN - 25,
-                length + " cm");
-
-        // Viser bredden under tegningen
-        drawText(svg,
-                DRAWING_MARGIN + length / 2.0,
-                DRAWING_MARGIN + width + 35,
-                "Bredde: " + width + " cm");
+    // Starter SVG-tegningen med en viewBox, så den skalerer med siden
+    private void startSvg(StringBuilder svg, double width, double height, String label) {
+        svg.append("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ")
+                .append(number(width)).append(" ").append(number(height))
+                .append("' role='img' aria-label='").append(label).append("'>");
     }
 
-
-    // Hjælpemetode til at tegne rektangler
-    private void drawRectangle(StringBuilder svg,
-                               double x, double y,
-                               double width, double height,
-                               String cssClass) {
-
-        svg.append("<rect class='").append(cssClass).append("' ")
-                .append("x='").append(x).append("' ")
-                .append("y='").append(y).append("' ")
-                .append("width='").append(width).append("' ")
-                .append("height='").append(height).append("' ")
-                .append("/>");
+    // Tegner et rektangel med en CSS-klasse, så farverne står i CSS-filen
+    private void drawRectangle(StringBuilder svg, double x, double y, double width, double height, String cssClass) {
+        svg.append("<rect class='").append(cssClass).append("'")
+                .append(" x='").append(number(x)).append("'")
+                .append(" y='").append(number(y)).append("'")
+                .append(" width='").append(number(width)).append("'")
+                .append(" height='").append(number(height)).append("'/>");
     }
 
-
-    // Hjælpemetode til at skrive tekst
-    private void drawText(StringBuilder svg,
-                          double x, double y, String text) {
-
-        svg.append("<text class='svg-dimension-text' ")
-                .append("x='").append(x).append("' ")
-                .append("y='").append(y).append("' ")
-                .append("style='font-size: 24px;'>")
-                .append(text)
-                .append("</text>");
+    // Skriver en tekst centreret om punktet
+    private void drawText(StringBuilder svg, double x, double y, String text) {
+        svg.append("<text class='svg-dimension-text' x='").append(number(x))
+                .append("' y='").append(number(y)).append("'>").append(text).append("</text>");
     }
 
-    // Genererer carportens tegning set fra siden
-    public String generateSideView(int width, int length, int height) {
-
-        carportService.validateDimensions(width, length, height);
-
-        StringBuilder svg = new StringBuilder();
-
-        // Beregner SVG-områdets størrelse
-        int svgWidth = length + (2 * DRAWING_MARGIN);
-        int svgHeight = height + (2 * DRAWING_MARGIN);
-
-        // Starter SVG-tegningen
-        svg.append("<svg xmlns='http://www.w3.org/2000/svg' ")
-                .append("viewBox='0 0 ")
-                .append(svgWidth).append(" ")
-                .append(svgHeight)
-                .append("' role='img' ")
-                .append("aria-label='Carport set fra siden'>");
-
-        // Henter stolpernes beregninger fra CarportService
-        int postsPerSide = carportService.calculatePostsPerSide(length);
-        double postDistance = carportService.calculatePostDistance(length);
-        int frontOverhang = carportService.getFrontOverhang();
-
-        // Beregner stolpernes synlige højde
-        double postHeight = height - BEAM_HEIGHT;
-
-        // Tegner stolperne i den synlige stolperække
-        for (int i = 0; i < postsPerSide; i++) {
-
-            double x = DRAWING_MARGIN
-                    + frontOverhang
-                    + i * postDistance
-                    - POST_SIZE / 2;
-
-            double y = DRAWING_MARGIN + BEAM_HEIGHT;
-
-            drawRectangle(svg, x, y,
-                    POST_SIZE, postHeight, "svg-post");
-        }
-
-        // Tegner remmen
-        drawRectangle(svg,
-                DRAWING_MARGIN,
-                DRAWING_MARGIN,
-                length,
-                BEAM_HEIGHT,
-                "svg-beam");
-
-        // Viser carportens længde
-        drawText(svg,
-                DRAWING_MARGIN + length / 2.0,
-                DRAWING_MARGIN - 25,
-                "Længde: " + length + " cm");
-
-        // Viser carportens højde
-        drawText(svg,
-                DRAWING_MARGIN + length / 2.0,
-                DRAWING_MARGIN + height + 35,
-                "Højde: " + height + " cm");
-
-        svg.append("</svg>");
-
-        return svg.toString();
+    // Skriver et tal med punktum og én decimal, som SVG kræver, uanset computerens sprog
+    private String number(double value) {
+        return String.format(Locale.ROOT, "%.1f", value);
     }
 }

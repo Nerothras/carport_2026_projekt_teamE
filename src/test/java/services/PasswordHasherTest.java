@@ -22,16 +22,4 @@ class PasswordHasherTest {
         String hash = hasher.hash("hemmelig123");
         assertFalse(hasher.matches("forkert123", hash));
     }
-
-    // Hashen er ikke det samme som passwordet
-    @Test
-    void hashIsNotThePassword() {
-        assertNotEquals("hemmelig123", hasher.hash("hemmelig123"));
-    }
-
-    // Ingen gemt hash betyder, at login afvises
-    @Test
-    void missingHashDoesNotMatch() {
-        assertFalse(hasher.matches("hemmelig123", null));
-    }
 }

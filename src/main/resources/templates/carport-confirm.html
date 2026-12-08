@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Send forespørgsel</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card auth-card-wide">
+
+            <h1>Din carport</h1>
+
+            <!-- De valgte mål, som er gemt i sessionen. Højden er den samme for alle carporte -->
+            <dl class="summary-list">
+                <dt>Bredde</dt>
+                <dd th:text="${width} + ' cm'">600 cm</dd>
+                <dt>Længde</dt>
+                <dd th:text="${length} + ' cm'">780 cm</dd>
+                <dt>Højde</dt>
+                <dd th:text="${height} + ' cm'">250 cm</dd>
+            </dl>
+
+            <!-- Tegningerne laves i SvgService. utext bruges, fordi SVG'en er HTML, og den bygges kun af tal fra serveren -->
+            <div class="carport-drawing">
+                <h2>Set ovenfra</h2>
+                <div class="drawing" th:utext="${topViewSvg}"></div>
+                <h2>Set fra siden</h2>
+                <div class="drawing" th:utext="${sideViewSvg}"></div>
+            </div>
+
+            <!-- Ikke logget ind: kunden skal logge ind eller oprette en bruger først -->
+            <div th:if="${currentUser == null}">
+                <p class="auth-intro">Log ind eller opret en bruger for at sende forespørgslen. Dine mål bliver husket.</p>
+                <div class="button-row">
+                    <a class="btn btn-primary" th:href="@{/login}">Log ind</a>
+                    <a class="btn btn-outline" th:href="@{/register}">Opret bruger</a>
+                </div>
+            </div>
+
+            <!-- Logget ind som kunde: målene sendes med igen og tjekkes på serveren -->
+            <form th:if="${currentUser != null and currentUser.customer}"
+                  method="post" th:action="@{/carport/send}" class="auth-form">
+                <input type="hidden" name="width" th:value="${width}">
+                <input type="hidden" name="length" th:value="${length}">
+                <button type="submit" class="btn btn-primary">Send forespørgsel</button>
+            </form>
+
+            <!-- Sælger og admin kan ikke sende forespørgsler -->
+            <p class="auth-intro" th:if="${currentUser != null and !currentUser.customer}">
+                Kun kunder kan sende en forespørgsel.
+            </p>
+
+            <p class="auth-switch">
+                <a th:href="@{/carport}">Ret målene</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

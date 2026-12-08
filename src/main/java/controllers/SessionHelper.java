@@ -11,6 +11,9 @@ public class SessionHelper {
 
     public static final String CURRENT_USER = "currentUser";
     public static final String REDIRECT_AFTER_LOGIN = "redirectAfterLogin";
+    public static final String CARPORT_WIDTH = "carportWidth";
+    public static final String CARPORT_LENGTH = "carportLength";
+    public static final String LAST_ORDER_ID = "lastOrderId";
 
     // Henter den bruger, der er logget ind, eller null hvis ingen er logget ind
     public static User currentUser(Context ctx) {

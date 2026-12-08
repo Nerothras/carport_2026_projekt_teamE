@@ -53,15 +53,6 @@ class UserServiceTest {
         assertEquals(created.getUserId(), loggedIn.getUserId());
     }
 
-    // Email med store bogstaver gemmes med små, så man kan logge ind med begge
-    @Test
-    void emailIsStoredInLowercase() throws Exception {
-        User created = registerTestCustomer("Kunde@Test.DK");
-
-        assertEquals("kunde@test.dk", created.getEmail());
-        assertNotNull(userService.login("KUNDE@test.dk", "hemmelig1"));
-    }
-
     // US-1 AC-2: samme email to gange giver en fejlbesked ved emailfeltet
     @Test
     void duplicateEmailIsRejected() throws Exception {

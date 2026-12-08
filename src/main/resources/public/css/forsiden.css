@@ -919,3 +919,105 @@ button, input, select {
         grid-template-columns: 1fr;
     }
 }
+
+/* ==========================================
+   DESIGN CARPORT, FORESPØRGSEL OG KVITTERING
+   ========================================== */
+
+.auth-form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--white);
+}
+
+.auth-form select:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+}
+
+/* Mål og ordrenummer vist som to kolonner: navn og værdi */
+.summary-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 24px;
+    margin: 16px 0 24px;
+}
+
+.summary-list dt {
+    font-weight: 600;
+}
+
+.summary-list dd {
+    margin: 0;
+}
+
+/* Knapperne "Log ind" og "Opret bruger" ved siden af hinanden */
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* ==========================================
+   TEGNING AF CARPORTEN (SVG fra SvgService)
+   ========================================== */
+
+/* Bredere kort, så der er plads til tegningen */
+.auth-card-wide {
+    max-width: 880px;
+}
+
+.carport-drawing h2 {
+    margin: 24px 0 8px;
+    font-size: 1.1rem;
+}
+
+.drawing svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Spær */
+.svg-rafter {
+    fill: #eeeeee;
+    stroke: #555555;
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Stolper */
+.svg-post {
+    fill: #ffffff;
+    stroke: #111111;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Remme */
+.svg-beam {
+    fill: #bdbdbd;
+    stroke: #333333;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Yderkanten af taget */
+.svg-fascia {
+    fill: none;
+    stroke: #222222;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Mål skrevet på tegningen */
+.svg-dimension-text {
+    fill: #222222;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    text-anchor: middle;
+}
