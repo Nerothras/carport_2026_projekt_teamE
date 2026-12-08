@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Fog | Ordre ' + ${order.orderId}">Fog | Ordre</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card">
+
+            <h1>
+                <span th:text="'Ordre ' + ${order.orderId}">Ordre 1</span>
+                <span class="status" th:classappend="${statusClasses[order.status]}" th:text="${order.statusText}">Ny</span>
+            </h1>
+
+            <!-- Mål og dato. Kunden ser aldrig indkøbspris, dækningsgrad eller stykliste her -->
+            <dl class="summary-list">
+                <dt>Dato</dt>
+                <dd th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">01-12-2026</dd>
+                <dt>Bredde</dt>
+                <dd th:text="${order.widthCm} + ' cm'">600 cm</dd>
+                <dt>Længde</dt>
+                <dd th:text="${order.lengthCm} + ' cm'">780 cm</dd>
+                <dt th:if="${order.offerSent or order.paid}">Pris</dt>
+                <dd th:if="${order.offerSent or order.paid}"
+                    th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">17.000,00 kr.</dd>
+            </dl>
+
+            <!-- NY: ingen pris endnu -->
+            <p class="auth-intro" th:if="${order.new}">Afventer tilbud fra Fog</p>
+
+            <!-- TILBUD_SENDT: kunden accepterer tilbuddet ved at betale -->
+            <form th:if="${order.offerSent}" method="post" th:action="@{/orders/{id}/pay(id=${order.orderId})}">
+                <button type="submit" class="btn btn-pay">Betal</button>
+            </form>
+
+            <!-- BETALT -->
+            <p class="auth-intro" th:if="${order.paid}"
+               th:text="'Betalt ' + ${#temporals.format(order.paidAt, 'dd-MM-yyyy')}">Betalt</p>
+
+            <!-- AFVIST -->
+            <p class="auth-intro" th:if="${order.rejected}">Fog har desværre afvist forespørgslen.</p>
+
+            <p class="auth-switch">
+                <a th:href="@{/orders}">Tilbage til mine ordrer</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

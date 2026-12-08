@@ -32,7 +32,10 @@
                 <dd th:text="${order.lengthCm} + ' cm'">780 cm</dd>
             </dl>
 
-            <a class="btn btn-primary" th:href="@{/}">Til forsiden</a>
+            <div class="button-row">
+                <a class="btn btn-primary" th:href="@{/orders}">Se mine ordrer</a>
+                <a class="btn btn-outline" th:href="@{/}">Til forsiden</a>
+            </div>
 
         </div>
 

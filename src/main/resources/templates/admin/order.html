@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Fog | Ordre #' + ${order.orderId}">Fog | Ordre</title>
+    <link rel="stylesheet" th:href="@{/css/administration.css}">
+</head>
+
+<body>
+
+<!-- Fælles header med logo og medarbejder -->
+<header th:replace="~{admin/fragments :: header}"></header>
+
+<div class="admin-layout">
+
+    <!-- Fælles sidemenu -->
+    <aside th:replace="~{admin/fragments :: sidebar(${active})}"></aside>
+
+    <main class="admin-main">
+
+        <a class="back-link" th:href="@{/sales}">← Tilbage til oversigten</a>
+
+        <!-- Ordrenummer og status -->
+        <h1 class="page-title">
+            <span th:text="'Ordre #' + ${order.orderId}">Ordre #1</span>
+            <span class="status" th:classappend="${statusClasses[order.status]}" th:text="${order.statusText}">Ny</span>
+        </h1>
+
+
+        <!-- ==========================================
+             KUNDE OG MÅL
+             ========================================== -->
+
+        <section class="panel">
+            <h2 class="panel-title">Kunde og carport</h2>
+            <dl class="detail-list">
+                <dt>Kunde</dt>
+                <dd th:text="${order.customer.name}">Kunde</dd>
+                <dt>Telefon</dt>
+                <dd th:text="${order.customer.phone}">12345678</dd>
+                <dt>Email</dt>
+                <dd th:text="${order.customer.email}">kunde@test.dk</dd>
+                <dt>Adresse</dt>
+                <dd th:text="${order.customer.address} + ', ' + ${order.customer.zip} + ' ' + ${order.customer.city}">Adresse</dd>
+                <dt>Modtaget</dt>
+                <dd th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">01-12-2026</dd>
+                <dt>Mål (B × L)</dt>
+                <dd th:text="${order.widthCm} + ' × ' + ${order.lengthCm} + ' cm'">600 × 780 cm</dd>
+            </dl>
+        </section>
+
+
+        <!-- ==========================================
+             STYKLISTE
+             ========================================== -->
+
+        <section class="panel">
+            <h2 class="panel-title">Stykliste</h2>
+            <div class="table-wrapper">
+                <table class="request-table">
+                    <thead>
+                    <tr>
+                        <th>Beskrivelse</th>
+                        <th>Længde</th>
+                        <th>Antal</th>
+                        <th>Enhed</th>
+                        <th>Brugsanvisning</th>
+                        <th class="number">Pris</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${bomLines}">
+                        <td th:text="${line.variant.description}">97x97 mm trykimp. stolpe</td>
+                        <td th:text="${line.variant.lengthCm} + ' cm'">300 cm</td>
+                        <td th:text="${line.quantity}">8</td>
+                        <td th:text="${line.variant.unit}">stk</td>
+                        <td th:text="${line.instruction}">Stolper</td>
+                        <td class="number" th:text="${#numbers.formatDecimal(line.linePrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">1.200,00 kr.</td>
+                    </tr>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <th colspan="5">Indkøbspris</th>
+                        <th class="number" th:text="${#numbers.formatDecimal(order.costPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- ==========================================
+             PRIS OG TILBUD
+             ========================================== -->
+
+        <section class="panel">
+            <h2 class="panel-title">Pris</h2>
+
+            <!-- Fejlbesked, fx hvis prisen er 0 eller ikke er et tal -->
+            <p class="form-error" th:if="${error}" th:text="${error}">Salgsprisen skal være over 0 kr.</p>
+
+            <!-- Ny ordre: sælgeren ser Fogs forslag og kan rette prisen, før tilbuddet sendes -->
+            <div th:if="${order.new}">
+                <dl class="detail-list">
+                    <dt>Indkøbspris</dt>
+                    <dd th:text="${#numbers.formatDecimal(order.costPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</dd>
+                    <dt>Foreslået salgspris</dt>
+                    <dd th:text="${#numbers.formatDecimal(suggestedPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</dd>
+                    <dt>Dækningsgrad</dt>
+                    <dd th:text="${#numbers.formatDecimal(suggestedCoverage, 1, 'POINT', 1, 'COMMA')} + ' %'">39,0 %</dd>
+                </dl>
+
+                <div class="offer-actions">
+
+                    <!-- Send tilbud med den pris, der står i feltet. Prisen tjekkes igen på serveren -->
+                    <form method="post" th:action="@{/sales/orders/{id}/offer(id=${order.orderId})}" class="offer-form">
+                        <label for="salesPrice">Salgspris (kr.)</label>
+                        <input id="salesPrice" name="salesPrice" type="text" inputmode="decimal" required
+                               th:value="${enteredPrice != null ? enteredPrice : suggestedPrice}">
+                        <button type="submit" class="btn-primary">Send tilbud</button>
+                    </form>
+
+                    <!-- Afvis forespørgslen -->
+                    <form method="post" th:action="@{/sales/orders/{id}/reject(id=${order.orderId})}">
+                        <button type="submit" class="btn-danger">Afvis</button>
+                    </form>
+
+                </div>
+            </div>
+
+            <!-- Tilbud sendt, betalt eller afvist: prisen kan ikke længere rettes -->
+            <dl class="detail-list" th:unless="${order.new}">
+                <dt>Indkøbspris</dt>
+                <dd th:text="${#numbers.formatDecimal(order.costPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</dd>
+                <th:block th:unless="${order.rejected}">
+                    <dt>Salgspris</dt>
+                    <dd th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</dd>
+                    <dt>Dækningsgrad</dt>
+                    <dd th:text="${#numbers.formatDecimal(coverage, 1, 'POINT', 1, 'COMMA')} + ' %'">35,3 %</dd>
+                </th:block>
+                <th:block th:if="${order.salespersonName != null}">
+                    <dt>Sælger</dt>
+                    <dd th:text="${order.salespersonName}">Demo Sælger</dd>
+                </th:block>
+                <th:block th:if="${order.offerSentAt != null}">
+                    <dt>Tilbud sendt</dt>
+                    <dd th:text="${#temporals.format(order.offerSentAt, 'dd-MM-yyyy HH:mm')}">01-12-2026</dd>
+                </th:block>
+                <th:block th:if="${order.paidAt != null}">
+                    <dt>Betalt</dt>
+                    <dd th:text="${#temporals.format(order.paidAt, 'dd-MM-yyyy HH:mm')}">01-12-2026</dd>
+                </th:block>
+            </dl>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="admin-footer">
+    Johannes Fog A/S · Intern administration
+</footer>
+
+</body>
+</html>

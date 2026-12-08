@@ -744,3 +744,119 @@ button, input, select {
         align-items: flex-start;
     }
 }
+
+/* ==========================================
+   14. ORDRESIDEN OG TOM TABEL
+   ========================================== */
+
+/* Tom tabel: ikon og tekst midt i tabellen */
+.empty-state {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--muted);
+}
+
+.empty-state svg {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 8px;
+}
+
+/* Fejlbeskeder fra serveren */
+.form-error {
+    margin: 0 0 16px;
+    color: #a52c2c;
+    font-weight: bold;
+}
+
+/* Link tilbage til oversigten */
+.back-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 14px;
+}
+
+/* Statusmærket ved siden af overskriften */
+.page-title .status {
+    vertical-align: middle;
+    margin-left: 12px;
+}
+
+/* Oplysninger vist som to kolonner: navn og værdi */
+.detail-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 24px;
+    margin: 0;
+}
+
+.detail-list dt {
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.detail-list dd {
+    margin: 0;
+}
+
+/* Priser står højrestillet i styklisten */
+.number {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.request-table tfoot th {
+    padding-top: 14px;
+    border-top: 2px solid var(--border);
+    text-align: left;
+}
+
+.request-table tfoot th.number {
+    text-align: right;
+}
+
+/* Prisfelt, Send tilbud og Afvis */
+.offer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.offer-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.offer-form label {
+    width: 100%;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.offer-form input {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+/* Rød knap til at afvise en ordre */
+.btn-danger {
+    background: var(--white);
+    color: #a52c2c;
+    border: 1px solid #a52c2c;
+    border-radius: 4px;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-danger:hover {
+    background: #fbe5e5;
+}

@@ -37,7 +37,7 @@ class OrderServiceTest {
         TestDatabase.reset(pool);
         orderMapper = new OrderMapper(pool);
         orderService = new OrderService(orderMapper, new MaterialMapper(pool), new CarportValidator(),
-                new BomCalculator(), new PriceCalculator());
+                new OfferValidator(), new BomCalculator(), new PriceCalculator());
         userService = new UserService(new UserMapper(pool), new UserValidator(), new PasswordHasher());
     }
 
@@ -81,5 +81,47 @@ class OrderServiceTest {
 
         assertEquals("Længden skal være mellem 480 og 780 cm", e.getMessage());
         assertEquals(0, orderMapper.countOrders());
+    }
+
+    // US-4 AC-3: et tilbud på 17.000 kr. giver status TILBUD_SENDT, prisen gemmes, og sælgeren står på ordren.
+    // Et nyt tilbud på samme ordre bliver afvist, fordi den ikke længere er NY
+    @Test
+    void offerIsSavedWithSalesperson() throws Exception {
+        Order order = orderService.sendRequest(createCustomer(), "600", "780");
+        User salesperson = new UserMapper(pool).findByEmail("saelger@fog.dk");
+
+        orderService.sendOffer(salesperson, order.getOrderId(), "17000");
+
+        Order updated = orderService.findOrder(order.getOrderId());
+        assertEquals(Order.OFFER_SENT, updated.getStatus());
+        assertEquals(new BigDecimal("17000.00"), updated.getSalesPrice());
+        assertEquals("Demo Sælger", updated.getSalespersonName());
+        assertNotNull(updated.getOfferSentAt());
+        assertThrows(ValidationException.class, () -> orderService.sendOffer(salesperson, order.getOrderId(), "16000"));
+    }
+
+    // US-4 AC-4 og AC-5: en pris på 0 ændrer ikke ordren, og "Afvis" giver status AFVIST
+    @Test
+    void invalidPriceChangesNothingAndRejectWorks() throws Exception {
+        Order order = orderService.sendRequest(createCustomer(), "600", "780");
+        User salesperson = new UserMapper(pool).findByEmail("saelger@fog.dk");
+
+        assertThrows(ValidationException.class, () -> orderService.sendOffer(salesperson, order.getOrderId(), "0"));
+        assertEquals(Order.NEW, orderService.findOrder(order.getOrderId()).getStatus());
+
+        orderService.rejectOrder(salesperson, order.getOrderId());
+        assertEquals(Order.REJECTED, orderService.findOrder(order.getOrderId()).getStatus());
+    }
+
+    // US-5 AC-1 og AC-4: en kunde ser sine egne to ordrer og ingen fra andre. En ny kunde har ingen ordrer
+    @Test
+    void customerSeesOnlyOwnOrders() throws Exception {
+        User customer = createCustomer();
+        User other = userService.registerCustomer("Anden Kunde", "anden@test.dk", "87654321", "Testvej 2", "2100", "København Ø", "hemmelig2");
+        orderService.sendRequest(customer, "600", "780");
+        orderService.sendRequest(customer, "300", "480");
+
+        assertEquals(2, orderService.findCustomerOrders(customer).size());
+        assertTrue(orderService.findCustomerOrders(other).isEmpty());
     }
 }

@@ -25,4 +25,11 @@ public class PriceCalculator {
     public BigDecimal suggestedSalesPrice(BigDecimal costPrice) {
         return costPrice.divide(BigDecimal.ONE.subtract(DEFAULT_MARGIN), 2, RoundingMode.HALF_UP);
     }
+
+    // Dækningsgrad i procent med én decimal: (salg - indkøb) / salg x 100
+    public BigDecimal coverageRatio(BigDecimal costPrice, BigDecimal salesPrice) {
+        return salesPrice.subtract(costPrice)
+                .multiply(BigDecimal.valueOf(100))
+                .divide(salesPrice, 1, RoundingMode.HALF_UP);
+    }
 }

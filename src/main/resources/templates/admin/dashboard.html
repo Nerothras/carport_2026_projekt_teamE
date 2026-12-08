@@ -4,81 +4,20 @@
 <head>
 
     <!-- Grundlæggende opsætning af hjemmesiden -->
-
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Fog | Administration</title>
 
     <!-- Tilkobling af administrationens CSS -->
-
-    <link rel="stylesheet"
-          th:href="@{/css/administration.css}">
+    <link rel="stylesheet" th:href="@{/css/administration.css}">
 
 </head>
 
 <body>
 
-
-<!-- ==========================================
-     HEADER MED LOGO OG ADMINISTRATOR
-     ========================================== -->
-
-<header class="admin-header">
-
-    <!-- Fog-logo og overskrift -->
-
-    <a class="admin-brand" th:href="@{/sales}">
-
-        <img class="admin-logo"
-             th:src="@{/images/fog-logo.png}"
-             alt="Fog logo">
-
-        <div>
-            <h2>CARPORT</h2>
-            <p>Administration</p>
-        </div>
-
-    </a>
-
-
-    <!-- Administratorens oplysninger -->
-
-    <div class="admin-user">
-
-        <!-- Brugerikon -->
-
-        <svg viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.5"
-             aria-hidden="true">
-
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M4 22 V19 A8 8 0 0 1 20 19 V22"/>
-
-        </svg>
-
-        <div>
-
-            <!-- Navnet på den medarbejder, der er logget ind -->
-
-            <p class="admin-user-name" th:text="${currentUser.name}">
-                Administrator
-            </p>
-
-            <!-- Log ud -->
-
-            <a class="logout-link" th:href="@{/logout}">
-                Log ud
-            </a>
-
-        </div>
-
-    </div>
-
-</header>
+<!-- Fælles header med logo og medarbejder -->
+<header th:replace="~{admin/fragments :: header}"></header>
 
 
 <!-- ==========================================
@@ -87,333 +26,123 @@
 
 <div class="admin-layout">
 
+    <!-- Fælles sidemenu -->
+    <aside th:replace="~{admin/fragments :: sidebar(${active})}"></aside>
 
-    <!-- ==========================================
-         SIDEMENU
-         ========================================== -->
-
-    <aside class="sidebar">
-
-        <p class="sidebar-title">MENU</p>
-
-        <nav class="sidebar-nav">
-
-
-            <!-- Menupunkt: Overblik -->
-
-            <a class="sidebar-link active"
-               th:href="@{/sales}"
-               aria-current="page">
-
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.5"
-                     aria-hidden="true">
-
-                    <rect x="3" y="3" width="7" height="7" rx="1"/>
-                    <rect x="14" y="3" width="7" height="7" rx="1"/>
-                    <rect x="3" y="14" width="7" height="7" rx="1"/>
-                    <rect x="14" y="14" width="7" height="7" rx="1"/>
-
-                </svg>
-
-                Overblik
-
-            </a>
-
-
-            <!-- Menupunkt: Forespørgsler -->
-
-            <a class="sidebar-link" href="#requests">
-
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.5"
-                     aria-hidden="true">
-
-                    <path d="M3 4 H21 V20 H3 Z"/>
-                    <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
-
-                </svg>
-
-                Forespørgsler
-
-            </a>
-
-
-            <!-- Menupunkt: Ordrer
-                 Tilkobles en separat side senere -->
-
-            <span class="sidebar-link">
-
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.5"
-                     aria-hidden="true">
-
-                    <rect x="5" y="4" width="14" height="18" rx="2"/>
-                    <rect x="9" y="2" width="6" height="4" rx="1"/>
-                    <path d="M9 11 H15 M9 15 H15 M9 19 H15"/>
-
-                </svg>
-
-                Ordrer
-
-            </span>
-
-        </nav>
-
-    </aside>
-
-
-    <!-- ==========================================
-         HOVEDINDHOLD
-         ========================================== -->
 
     <main class="admin-main">
 
         <!-- Overskrift og velkomsttekst -->
-
         <h1 class="page-title">Overblik</h1>
 
         <p class="page-description">
             Velkommen til Fogs carportadministration.
         </p>
 
+        <!-- Fejlbesked, hvis databasen ikke svarer -->
+        <p class="form-error" th:if="${error}" th:text="${error}">Fejl</p>
+
 
         <!-- ==========================================
              DE FIRE STATUSKORT
-             Tallene hentes senere fra databasen
-             gennem Java og Thymeleaf
+             Tallene tælles i OrderService
              ========================================== -->
 
         <section class="stats-grid">
 
-
             <!-- KORT 1: Nye forespørgsler -->
-
             <article class="stat-card">
-
                 <div class="stat-top">
-
-                    <!-- Antal nye forespørgsler -->
-
-                    <span class="stat-number">0</span>
-
-                    <!-- Indbakkeikon -->
-
-                    <svg class="stat-icon"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-
+                    <span class="stat-number" th:text="${counts['NY']} ?: 0">0</span>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <path d="M3 4 H21 V20 H3 Z"/>
                         <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
-
                     </svg>
-
                 </div>
-
-                <p class="stat-label">
-                    Nye forespørgsler
-                </p>
-
+                <p class="stat-label">Nye forespørgsler</p>
             </article>
 
-
-            <!-- KORT 2: Under behandling -->
-
-            <article class="stat-card stat-orange">
-
-                <div class="stat-top">
-
-                    <!-- Antal forespørgsler under behandling -->
-
-                    <span class="stat-number">0</span>
-
-                    <!-- Ur-ikon -->
-
-                    <svg class="stat-icon"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 6 V12 L16 14"/>
-
-                    </svg>
-
-                </div>
-
-                <p class="stat-label">
-                    Under behandling
-                </p>
-
-            </article>
-
-
-            <!-- KORT 3: Afventer kundens svar -->
-
+            <!-- KORT 2: Tilbud sendt, venter på at kunden betaler -->
             <article class="stat-card">
-
                 <div class="stat-top">
-
-                    <!-- Antal tilbud der afventer kundens svar -->
-
-                    <span class="stat-number">0</span>
-
-                    <!-- Brevikon -->
-
-                    <svg class="stat-icon"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-
+                    <span class="stat-number" th:text="${counts['TILBUD_SENDT']} ?: 0">0</span>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <rect x="3" y="5" width="18" height="14" rx="2"/>
                         <path d="M3 6 L12 13 L21 6"/>
-
                     </svg>
-
                 </div>
-
-                <p class="stat-label">
-                    Afventer kundens svar
-                </p>
-
+                <p class="stat-label">Afventer kundens svar</p>
             </article>
 
-
-            <!-- KORT 4: Accepterede ordrer -->
-
+            <!-- KORT 3: Betalte ordrer -->
             <article class="stat-card stat-green">
-
                 <div class="stat-top">
-
-                    <!-- Antal accepterede ordrer -->
-
-                    <span class="stat-number">0</span>
-
-                    <!-- Godkendelsesikon -->
-
-                    <svg class="stat-icon"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-
+                    <span class="stat-number" th:text="${counts['BETALT']} ?: 0">0</span>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <circle cx="12" cy="12" r="9"/>
                         <path d="M7 12 L10 15 L17 8"/>
-
                     </svg>
-
                 </div>
+                <p class="stat-label">Betalte ordrer</p>
+            </article>
 
-                <p class="stat-label">
-                    Accepterede ordrer
-                </p>
-
+            <!-- KORT 4: Afviste forespørgsler -->
+            <article class="stat-card stat-orange">
+                <div class="stat-top">
+                    <span class="stat-number" th:text="${counts['AFVIST']} ?: 0">0</span>
+                    <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M8 8 L16 16 M16 8 L8 16"/>
+                    </svg>
+                </div>
+                <p class="stat-label">Afviste</p>
             </article>
 
         </section>
 
 
         <!-- ==========================================
-             SENESTE FORESPØRGSLER
+             ORDRER OG FORESPØRGSLER
              ========================================== -->
 
         <section class="panel" id="requests">
 
-            <!-- Overskrift over forespørgslerne -->
-
-            <h2 class="panel-title">
-                Seneste forespørgsler
-            </h2>
+            <h2 class="panel-title">Forespørgsler og ordrer</h2>
 
 
-            <!-- ==========================================
-                 SØGEFELT OG STATUSFILTER
-                 Funktionaliteten tilkobles senere
-                 ========================================== -->
+            <!-- Søgning og statusfilter. Formularen sender med GET, så filteret står i adressen -->
+            <form class="filter-bar" method="get" th:action="@{/sales}">
 
-            <div class="filter-bar">
-
-
-                <!-- Søgefelt til at finde en kunde -->
-
+                <!-- Søgefelt til at finde en kunde på navn, email eller telefon -->
                 <div class="search-box">
-
-                    <!-- Søgeikon -->
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.5"
-                         aria-hidden="true">
-
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                         <circle cx="10" cy="10" r="6"/>
                         <path d="M15 15 L21 21"/>
-
                     </svg>
-
-                    <input type="search"
-                           name="search"
-                           aria-label="Søg efter kunde"
-                           placeholder="Søg efter kunde...">
-
+                    <input type="search" name="q" th:value="${search}"
+                           aria-label="Søg efter kunde" placeholder="Søg efter kunde...">
                 </div>
 
-
-                <!-- Dropdown-menu til filtrering af forespørgsler -->
-
-                <select class="status-filter"
-                        name="status"
-                        aria-label="Filtrer efter status">
-
-                    <option value="">
-                        Alle statusser
-                    </option>
-
-                    <option value="PENDING">
-                        Ny
-                    </option>
-
-                    <option value="IN_PROGRESS">
-                        Under behandling
-                    </option>
-
-                    <option value="OFFER_SENT">
-                        Tilbud sendt
-                    </option>
-
+                <!-- Filtrering på status -->
+                <select class="status-filter" name="status" aria-label="Filtrer efter status">
+                    <option value="" th:selected="${statusFilter == ''}">Alle statusser</option>
+                    <option value="NY" th:selected="${statusFilter == 'NY'}">Ny</option>
+                    <option value="TILBUD_SENDT" th:selected="${statusFilter == 'TILBUD_SENDT'}">Tilbud sendt</option>
+                    <option value="BETALT" th:selected="${statusFilter == 'BETALT'}">Betalt</option>
+                    <option value="AFVIST" th:selected="${statusFilter == 'AFVIST'}">Afvist</option>
                 </select>
 
-            </div>
+                <button type="submit" class="btn-primary">Søg</button>
+
+            </form>
 
 
-            <!-- ==========================================
-                 TABEL MED KUNDERNES FORESPØRGSLER
-                 Data hentes senere fra PostgreSQL
-                 ========================================== -->
-
+            <!-- Tabel med ordrerne, nyeste først -->
             <div class="table-wrapper">
 
                 <table class="request-table">
 
-
-                    <!-- Tabellens kolonneoverskrifter -->
-
                     <thead>
-
                     <tr>
                         <th>ID</th>
                         <th>Kunde</th>
@@ -422,51 +151,38 @@
                         <th>Status</th>
                         <th>Handling</th>
                     </tr>
-
                     </thead>
-
-
-                    <!-- Tabellens indhold.
-                         Senere indsættes forespørgsler
-                         dynamisk gennem Thymeleaf -->
 
                     <tbody>
 
+                    <!-- Én række pr. ordre -->
+                    <tr th:each="order : ${orders}">
+                        <td class="request-id" th:text="'#' + ${order.orderId}">#1</td>
+                        <td>
+                            <span th:text="${order.customer.name}">Kunde</span><br>
+                            <small th:text="${order.customer.phone}">12345678</small>
+                        </td>
+                        <td th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">01-12-2026</td>
+                        <td th:text="${order.widthCm} + ' × ' + ${order.lengthCm} + ' cm'">600 × 780 cm</td>
+                        <td>
+                            <span class="status" th:classappend="${statusClasses[order.status]}"
+                                  th:text="${order.statusText}">Ny</span>
+                        </td>
+                        <td>
+                            <a class="btn-primary" th:href="@{/sales/orders/{id}(id=${order.orderId})}">Åbn</a>
+                        </td>
+                    </tr>
 
-                    <!-- Vises når der ikke er nogen forespørgsler -->
-
-                    <tr>
-
+                    <!-- Vises når der ikke er nogen ordrer -->
+                    <tr th:if="${#lists.isEmpty(orders)}">
                         <td colspan="6" class="empty-state">
-
-                            <!-- Ikon for en tom indbakke -->
-
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="1.5"
-                                 aria-hidden="true">
-
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                                 <path d="M3 4 H21 V20 H3 Z"/>
                                 <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
-
                             </svg>
-
-
-                            <!-- Overskrift når tabellen er tom -->
-
                             <h3>Ingen forespørgsler endnu</h3>
-
-
-                            <!-- Beskrivende tekst -->
-
-                            <p>
-                                Nye forespørgsler fra kunder
-                                vil blive vist her.
-                            </p>
-
+                            <p>Nye forespørgsler fra kunder vil blive vist her.</p>
                         </td>
-
                     </tr>
 
                     </tbody>
@@ -476,13 +192,9 @@
             </div>
 
 
-            <!-- Antal viste forespørgsler.
-                 Tallet hentes senere gennem Java -->
-
+            <!-- Antal viste ordrer -->
             <div class="panel-bottom">
-
-                <p>Viser 0 forespørgsler</p>
-
+                <p th:text="'Viser ' + ${#lists.size(orders)} + ' ordrer'">Viser 0 ordrer</p>
             </div>
 
         </section>
@@ -492,14 +204,9 @@
 </div>
 
 
-<!-- ==========================================
-     FOOTER - BUNDEN AF ADMINISTRATIONSSIDEN
-     ========================================== -->
-
+<!-- FOOTER - BUNDEN AF ADMINISTRATIONSSIDEN -->
 <footer class="admin-footer">
-
     Johannes Fog A/S · Intern administration
-
 </footer>
 
 </body>

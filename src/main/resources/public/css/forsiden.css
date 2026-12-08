@@ -1021,3 +1021,76 @@ button, input, select {
     font-size: 24px;
     text-anchor: middle;
 }
+
+/* ==========================================
+   MINE ORDRER
+   ========================================== */
+
+/* Tabel med kundens ordrer */
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+}
+
+.order-table th,
+.order-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.order-table a {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Statusmærker med samme farver som i administrationen */
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.status-new {
+    background: #e3effa;
+    color: var(--primary);
+}
+
+.status-offer {
+    background: #fff1d6;
+    color: #94620f;
+}
+
+.status-accepted {
+    background: #e2f2e8;
+    color: #267347;
+}
+
+.status-rejected {
+    background: #fbe5e5;
+    color: #a52c2c;
+}
+
+/* Den grønne Betal-knap */
+.btn-pay {
+    background: #267347;
+    color: var(--white);
+    border-color: #267347;
+    margin-top: 8px;
+}
+
+.btn-pay:hover {
+    background: #1d5a37;
+    border-color: #1d5a37;
+}
+
+@media (max-width: 480px) {
+    .order-table th:nth-child(2),
+    .order-table td:nth-child(2) {
+        display: none;
+    }
+}

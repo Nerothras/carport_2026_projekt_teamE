@@ -50,6 +50,13 @@
                 </a>
             </li>
 
+            <!-- Kundens egne ordrer. Vises kun for en kunde, der er logget ind -->
+            <li th:if="${currentUser != null and currentUser.customer}">
+                <a th:href="@{/orders}">
+                    Mine ordrer
+                </a>
+            </li>
+
             <!-- Eksternt link til Fogs standardcarporte -->
             <li>
                 <a href="https://www.johannesfog.dk/soegning?q=carport"

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Fælles header til administrationen med logo, medarbejderens navn og log ud -->
+<header class="admin-header" th:fragment="header">
+
+    <!-- Fog-logo og overskrift -->
+    <a class="admin-brand" th:href="@{/sales}">
+        <img class="admin-logo" th:src="@{/images/fog-logo.png}" alt="Fog logo">
+        <div>
+            <h2>CARPORT</h2>
+            <p>Administration</p>
+        </div>
+    </a>
+
+    <!-- Medarbejderens oplysninger -->
+    <div class="admin-user">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 22 V19 A8 8 0 0 1 20 19 V22"/>
+        </svg>
+        <div>
+            <p class="admin-user-name" th:text="${currentUser.name}">Administrator</p>
+            <a class="logout-link" th:href="@{/logout}">Log ud</a>
+        </div>
+    </div>
+
+</header>
+
+
+<!-- Fælles sidemenu. active er det menupunkt, der skal være markeret: overview, requests eller orders -->
+<aside class="sidebar" th:fragment="sidebar(active)">
+
+    <p class="sidebar-title">MENU</p>
+
+    <nav class="sidebar-nav">
+
+        <!-- Menupunkt: Overblik over alle ordrer -->
+        <a class="sidebar-link" th:classappend="${active == 'overview'} ? 'active'" th:href="@{/sales}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            Overblik
+        </a>
+
+        <!-- Menupunkt: Nye forespørgsler, der venter på et tilbud -->
+        <a class="sidebar-link" th:classappend="${active == 'requests'} ? 'active'" th:href="@{/sales(status='NY')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M3 4 H21 V20 H3 Z"/>
+                <path d="M3 13 H8 L10 16 H14 L16 13 H21"/>
+            </svg>
+            Forespørgsler
+        </a>
+
+        <!-- Menupunkt: Betalte ordrer -->
+        <a class="sidebar-link" th:classappend="${active == 'orders'} ? 'active'" th:href="@{/sales(status='BETALT')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="5" y="4" width="14" height="18" rx="2"/>
+                <rect x="9" y="2" width="6" height="4" rx="1"/>
+                <path d="M9 11 H15 M9 15 H15 M9 19 H15"/>
+            </svg>
+            Ordrer
+        </a>
+
+    </nav>
+
+</aside>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Mine ordrer</title>
+    <link rel="stylesheet" th:href="@{/css/forsiden.css}">
+</head>
+
+<body>
+
+<!-- Fælles header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="section">
+
+    <div class="container auth-container">
+
+        <div class="auth-card auth-card-wide">
+
+            <h1>Mine ordrer</h1>
+
+            <!-- Fejlbesked, hvis databasen ikke svarer -->
+            <p class="form-error" th:if="${error}" th:text="${error}">Fejl</p>
+
+            <!-- Kunden har ingen ordrer -->
+            <p class="auth-intro" th:if="${#lists.isEmpty(orders)}">Du har ingen ordrer endnu</p>
+
+            <!-- Kundens egne ordrer, nyeste først. Ingen priser her, de står på den enkelte ordre -->
+            <table class="order-table" th:unless="${#lists.isEmpty(orders)}">
+                <thead>
+                <tr>
+                    <th>Ordrenummer</th>
+                    <th>Dato</th>
+                    <th>Mål (B × L)</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.orderId}">1</td>
+                    <td th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">01-12-2026</td>
+                    <td th:text="${order.widthCm} + ' × ' + ${order.lengthCm} + ' cm'">600 × 780 cm</td>
+                    <td>
+                        <span class="status" th:classappend="${statusClasses[order.status]}" th:text="${order.statusText}">Ny</span>
+                    </td>
+                    <td><a th:href="@{/orders/{id}(id=${order.orderId})}">Se ordre</a></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p class="auth-switch">
+                <a th:href="@{/carport}">Design en ny carport</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

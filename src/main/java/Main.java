@@ -2,6 +2,7 @@ import config.ThymeleafConfig;
 import controllers.AccessController;
 import controllers.AdminController;
 import controllers.CarportController;
+import controllers.OrderController;
 import controllers.PageController;
 import controllers.SalesController;
 import controllers.UserController;
@@ -14,6 +15,7 @@ import persistence.OrderMapper;
 import persistence.UserMapper;
 import services.BomCalculator;
 import services.CarportValidator;
+import services.OfferValidator;
 import services.OrderService;
 import services.PasswordHasher;
 import services.PriceCalculator;
@@ -35,7 +37,7 @@ public class Main { // starter programmet på port 7070
         // Styklisten og tegningen bruger samme beregner, så de altid passer sammen
         BomCalculator bomCalculator = new BomCalculator();
         OrderService orderService = new OrderService(orderMapper, materialMapper, new CarportValidator(),
-                bomCalculator, new PriceCalculator());
+                new OfferValidator(), bomCalculator, new PriceCalculator());
         SvgService svgService = new SvgService(bomCalculator);
 
         Javalin app = Javalin.create(config -> { // laver serveren
@@ -48,7 +50,8 @@ public class Main { // starter programmet på port 7070
         new PageController().addRoutes(app);
         new UserController(userService).addRoutes(app);
         new CarportController(orderService, svgService).addRoutes(app);
-        new SalesController().addRoutes(app);
+        new OrderController(orderService).addRoutes(app);
+        new SalesController(orderService).addRoutes(app);
         new AdminController().addRoutes(app);
 
         app.start(7070);

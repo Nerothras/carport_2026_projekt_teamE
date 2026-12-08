@@ -7,7 +7,8 @@ import io.javalin.http.Context;
 // Tjekker på serveren, at kun de rigtige roller kan åbne sælgerens og adminens sider
 public class AccessController {
 
-    // Registrerer tjekket, så det kører før alle routes under /sales og /admin, og før kunden sender en forespørgsel
+    // Registrerer tjekket, så det kører før alle routes under /sales og /admin, før kunden sender en forespørgsel,
+    // og før kundens egne ordrer under /orders
     public void addRoutes(Javalin app) {
         app.before("/sales", this::requireSalesperson);
         app.before("/sales/*", this::requireSalesperson);
@@ -15,12 +16,24 @@ public class AccessController {
         app.before("/admin/*", this::requireAdmin);
         app.before("/carport/send", this::requireLogin);
         app.before("/carport/kvittering", this::requireLogin);
+        app.before("/orders", this::requireCustomer);
+        app.before("/orders/*", this::requireCustomer);
     }
 
     // Alle, der er logget ind, må komme videre. Ellers sendes man til login
     private void requireLogin(Context ctx) {
         if (SessionHelper.currentUser(ctx) == null) {
             stop(ctx, "/login");
+        }
+    }
+
+    // Kun kunder må komme videre. En sælger sendes til sin egen oversigt
+    private void requireCustomer(Context ctx) {
+        User user = SessionHelper.currentUser(ctx);
+        if (user == null) {
+            stop(ctx, "/login");
+        } else if (!user.isCustomer()) {
+            stop(ctx, "/sales");
         }
     }
 

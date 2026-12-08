@@ -26,9 +26,17 @@ class PriceCalculatorTest {
         assertEquals(new BigDecimal("4560.00"), calculator.costPrice(List.of(posts, rafters)));
     }
 
-    // US-4: en indkøbspris på 11.000 kr. giver en foreslået salgspris på 18.032,79 kr.
+    // US-4 AC-2: en indkøbspris på 11.000 kr. giver en foreslået salgspris på 18.032,79 kr. og dækningsgrad 39,0 %
     @Test
     void suggestedSalesPriceUses39PercentMargin() {
-        assertEquals(new BigDecimal("18032.79"), calculator.suggestedSalesPrice(new BigDecimal("11000.00")));
+        BigDecimal suggested = calculator.suggestedSalesPrice(new BigDecimal("11000.00"));
+        assertEquals(new BigDecimal("18032.79"), suggested);
+        assertEquals(new BigDecimal("39.0"), calculator.coverageRatio(new BigDecimal("11000.00"), suggested));
+    }
+
+    // US-4 AC-3: salgsprisen 17.000 kr. ved indkøbspris 11.000 kr. giver dækningsgrad 35,3 %
+    @Test
+    void coverageRatioForOwnPrice() {
+        assertEquals(new BigDecimal("35.3"), calculator.coverageRatio(new BigDecimal("11000.00"), new BigDecimal("17000.00")));
     }
 }
