@@ -48,7 +48,7 @@ public class OrderMapper {
                              BigDecimal salesPrice, List<BomLine> lines) throws DatabaseException {
         String insertOrder = "INSERT INTO orders (customer_id, status_id, width_cm, length_cm, cost_price, sales_price) " +
                 "VALUES (?, (SELECT status_id FROM order_status WHERE name = ?), ?, ?, ?, ?) RETURNING order_id";
-        String insertLine = "INSERT INTO bom_line (order_id, variant_id, quantity, instruction) VALUES (?, ?, ?, ?)";
+        String insertLine = "INSERT INTO bom_line (order_id, variant_id, quantity, instruction, price) VALUES (?, ?, ?, ?, ?)";
 
         try (Connection connection = connectionPool.getConnection()) {
             connection.setAutoCommit(false);
@@ -74,6 +74,8 @@ public class OrderMapper {
                         ps.setInt(2, line.getVariant().getVariantId());
                         ps.setInt(3, line.getQuantity());
                         ps.setString(4, line.getInstruction());
+                        // Materialets pris lige nu gemmes på linjen, så linjen ikke ændrer sig, hvis prisen rettes senere
+                        ps.setBigDecimal(5, line.getVariant().getPrice());
                         ps.addBatch();
                     }
                     ps.executeBatch();
@@ -120,10 +122,11 @@ public class OrderMapper {
         }
     }
 
-    // Henter styklisten for en ordre med materiale, længde og pris
+    // Henter styklisten for en ordre med materiale og længde. Prisen er den, der stod på linjen, da ordren blev beregnet,
+    // og ikke materialets pris i dag
     public List<BomLine> findBomLines(int orderId) throws DatabaseException {
-        String sql = "SELECT b.quantity, b.instruction, v.variant_id, c.name AS category, m.description, m.unit, " +
-                "m.price, c.price_per_meter, v.length_cm " +
+        String sql = "SELECT b.quantity, b.instruction, b.price, v.variant_id, c.name AS category, m.description, m.unit, " +
+                "c.price_per_meter, v.length_cm " +
                 "FROM bom_line b " +
                 "JOIN material_variant v ON v.variant_id = b.variant_id " +
                 "JOIN material m ON m.material_id = v.material_id " +
@@ -188,6 +191,40 @@ public class OrderMapper {
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new DatabaseException("Ordren kunne ikke afvises", e);
+        }
+    }
+
+    // Kunden betaler et tilbud: status bliver BETALT, og tidspunktet gemmes.
+    // WHERE tjekker, at ordren er kundens egen og har status TILBUD_SENDT, så en ordre kun kan betales én gang.
+    // Returnerer false, hvis det ikke er tilfældet
+    public boolean pay(int orderId, int customerId) throws DatabaseException {
+        String sql = "UPDATE orders SET paid_at = NOW(), " +
+                "status_id = (SELECT status_id FROM order_status WHERE name = ?) " +
+                "WHERE order_id = ? AND customer_id = ? " +
+                "AND status_id = (SELECT status_id FROM order_status WHERE name = ?)";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, Order.PAID);
+            ps.setInt(2, orderId);
+            ps.setInt(3, customerId);
+            ps.setString(4, Order.OFFER_SENT);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Betalingen kunne ikke gemmes", e);
+        }
+    }
+
+    // Henter alle betalte ordrer til adminens liste over betalinger, nyeste betaling først
+    public List<Order> findPaid() throws DatabaseException {
+        String sql = SELECT_ORDER + "WHERE s.name = ? ORDER BY o.paid_at DESC, o.order_id DESC";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, Order.PAID);
+            return toOrders(ps);
+        } catch (SQLException e) {
+            throw new DatabaseException("Betalingerne kunne ikke hentes", e);
         }
     }
 

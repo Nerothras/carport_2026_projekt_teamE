@@ -17,14 +17,18 @@
 
     <div class="container auth-container">
 
-        <div class="auth-card">
+        <!-- Kortet bliver bredere, når styklisten vises -->
+        <div class="auth-card" th:classappend="${order.paid} ? 'auth-card-wide'">
 
             <h1>
                 <span th:text="'Ordre ' + ${order.orderId}">Ordre 1</span>
                 <span class="status" th:classappend="${statusClasses[order.status]}" th:text="${order.statusText}">Ny</span>
             </h1>
 
-            <!-- Mål og dato. Kunden ser aldrig indkøbspris, dækningsgrad eller stykliste her -->
+            <!-- Fejlbesked, fx hvis ordren allerede er betalt -->
+            <p class="form-error" th:if="${error}" th:text="${error}">Ordren er allerede betalt</p>
+
+            <!-- Mål og dato. Kunden ser aldrig indkøbspris eller dækningsgrad, og styklisten først efter betaling -->
             <dl class="summary-list">
                 <dt>Dato</dt>
                 <dd th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">01-12-2026</dd>
@@ -48,6 +52,29 @@
             <!-- BETALT -->
             <p class="auth-intro" th:if="${order.paid}"
                th:text="'Betalt ' + ${#temporals.format(order.paidAt, 'dd-MM-yyyy')}">Betalt</p>
+
+            <!-- BETALT: styklisten, så kunden kan bygge carporten. Uden priser, så indkøbsprisen ikke kan regnes ud -->
+            <th:block th:if="${order.paid}">
+                <h2>Stykliste</h2>
+                <table class="order-table bom-table">
+                    <thead>
+                    <tr>
+                        <th>Materiale</th>
+                        <th>Længde</th>
+                        <th>Antal</th>
+                        <th>Brugsanvisning</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${bomLines}">
+                        <td th:text="${line.variant.description}">97x97 mm trykimp. stolpe</td>
+                        <td th:text="${line.variant.lengthCm} + ' cm'">300 cm</td>
+                        <td th:text="${line.quantity} + ' ' + ${line.variant.unit}">8 stk</td>
+                        <td th:text="${line.instruction}">Stolper</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
 
             <!-- AFVIST -->
             <p class="auth-intro" th:if="${order.rejected}">Fog har desværre afvist forespørgslen.</p>

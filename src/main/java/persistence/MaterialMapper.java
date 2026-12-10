@@ -1,8 +1,10 @@
 package persistence;
 
+import entities.Material;
 import entities.MaterialVariant;
 import exceptions.DatabaseException;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -46,6 +48,46 @@ public class MaterialMapper {
             return variants;
         } catch (SQLException e) {
             throw new DatabaseException("Materialerne kunne ikke hentes", e);
+        }
+    }
+
+    // Henter alle materialer med kategori og pris til adminens side, sorteret efter kategori
+    public List<Material> findAll() throws DatabaseException {
+        String sql = "SELECT m.material_id, c.name AS category, m.description, m.unit, m.price, c.price_per_meter " +
+                "FROM material m " +
+                "JOIN material_category c ON c.category_id = m.category_id " +
+                "ORDER BY c.category_id, m.material_id";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<Material> materials = new ArrayList<>();
+            while (rs.next()) {
+                materials.add(new Material(
+                        rs.getInt("material_id"),
+                        rs.getString("category"),
+                        rs.getString("description"),
+                        rs.getString("unit"),
+                        rs.getBigDecimal("price"),
+                        rs.getBoolean("price_per_meter")));
+            }
+            return materials;
+        } catch (SQLException e) {
+            throw new DatabaseException("Materialerne kunne ikke hentes", e);
+        }
+    }
+
+    // Retter prisen på et materiale. Returnerer false, hvis materialet ikke findes
+    public boolean updatePrice(int materialId, BigDecimal price) throws DatabaseException {
+        String sql = "UPDATE material SET price = ? WHERE material_id = ?";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setBigDecimal(1, price);
+            ps.setInt(2, materialId);
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new DatabaseException("Prisen kunne ikke gemmes", e);
         }
     }
 }

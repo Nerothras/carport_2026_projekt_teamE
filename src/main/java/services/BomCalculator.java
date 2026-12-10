@@ -10,13 +10,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-// Beregner styklisten med stolper, remme og spær ud fra bredde og længde.
+// Beregner styklisten med stolper, remme, spær og stern ud fra bredde og længde.
 // Kender ikke til databasen. Materialerne bliver givet med som en liste, så beregningen kan testes uden database
 public class BomCalculator {
 
     public static final String POST = "stolpe";
     public static final String BEAM = "rem";
     public static final String RAFTER = "spær";
+    public static final String UNDER_FASCIA = "understern";
+    public static final String OVER_FASCIA = "overstern";
 
     public static final int FRONT_OVERHANG = 100;
     public static final int BACK_OVERHANG = 30;
@@ -34,6 +36,8 @@ public class BomCalculator {
         lines.add(postLine(lengthCm, variants));
         lines.addAll(beamLines(lengthCm, variants));
         lines.add(rafterLine(widthCm, lengthCm, variants));
+        lines.addAll(fasciaLines(widthCm, lengthCm, variants, UNDER_FASCIA, "Understernbrædder"));
+        lines.addAll(fasciaLines(widthCm, lengthCm, variants, OVER_FASCIA, "Oversternbrædder"));
         return lines;
     }
 
@@ -144,6 +148,54 @@ public class BomCalculator {
         for (Map.Entry<Integer, Integer> entry : countByLength.entrySet()) {
             lines.add(new BomLine(variantWithLength(beams, entry.getKey()), entry.getValue(),
                     "Remme i begge sider, samles over stolpe " + split.jointPost() + " fra forenden"));
+        }
+        return lines;
+    }
+
+    // Sternbrædderne til én side, så de tilsammen dækker hele længden med mindst muligt træ.
+    // Er siden højst lige så lang som det længste bræt, bruges ét bræt. Ellers to, og ved lige meget træ vælges det korteste første bræt
+    public List<Integer> fasciaPieces(int lengthCm, List<Integer> standardLengths) throws ValidationException {
+        int longest = standardLengths.stream().max(Integer::compare).orElse(0);
+        if (lengthCm <= longest) {
+            return List.of(shortestFitting(lengthCm, standardLengths, "stern"));
+        }
+
+        List<Integer> best = null;
+        for (int first : standardLengths.stream().sorted().toList()) {
+            try {
+                int second = shortestFitting(lengthCm - first, standardLengths, "stern");
+                if (best == null || first + second < best.get(0) + best.get(1)) {
+                    best = List.of(first, second);
+                }
+            } catch (ValidationException e) {
+                // Det første bræt er for kort til, at et andet bræt kan dække resten. Prøv det næste
+            }
+        }
+        if (best == null) {
+            throw new ValidationException("bom", "Der findes ikke stern i databasen, der er lang nok til en carport på " + lengthCm + " cm");
+        }
+        return best;
+    }
+
+    // Linjerne med stern af én slags: ét bræt over hele bredden foran og brædder over hele længden i begge sider.
+    // category er understern eller overstern, og name står forrest i brugsanvisningen
+    private List<BomLine> fasciaLines(int widthCm, int lengthCm, List<MaterialVariant> variants,
+                                      String category, String name) throws ValidationException {
+        List<MaterialVariant> boards = byCategory(variants, category);
+        List<Integer> lengths = lengthsOf(boards);
+
+        List<BomLine> lines = new ArrayList<>();
+        lines.add(new BomLine(variantWithLength(boards, shortestFitting(widthCm, lengths, category)), 1,
+                name + " til forenden"));
+
+        // Hvert stykke bruges i begge sider. To stykker af samme længde lægges sammen til én linje
+        Map<Integer, Integer> countByLength = new TreeMap<>();
+        for (int piece : fasciaPieces(lengthCm, lengths)) {
+            countByLength.merge(piece, 2, Integer::sum);
+        }
+        for (Map.Entry<Integer, Integer> entry : countByLength.entrySet()) {
+            lines.add(new BomLine(variantWithLength(boards, entry.getKey()), entry.getValue(),
+                    name + " til begge sider"));
         }
         return lines;
     }

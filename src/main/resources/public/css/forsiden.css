@@ -1094,3 +1094,22 @@ button, input, select {
         display: none;
     }
 }
+
+/* ==========================================
+   STYKLISTE EFTER BETALING
+   ========================================== */
+
+/* Ordrekortet er bredere, når styklisten står på det */
+.auth-card-wide {
+    max-width: 820px;
+}
+
+.auth-card h2 {
+    margin: 24px 0 8px;
+    font-size: 1.2rem;
+}
+
+/* Styklisten står lidt mindre, så brugsanvisningen kan være der */
+.bom-table {
+    font-size: 0.9rem;
+}

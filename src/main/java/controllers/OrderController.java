@@ -2,6 +2,7 @@ package controllers;
 
 import entities.Order;
 import exceptions.DatabaseException;
+import exceptions.ValidationException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import services.OrderService;
@@ -9,7 +10,7 @@ import services.OrderService;
 import java.util.List;
 import java.util.Map;
 
-// Kundens egne ordrer: listen "Mine ordrer" og én ordre med status og pris.
+// Kundens egne ordrer: listen "Mine ordrer", én ordre med status og pris, og betaling af et tilbud.
 // AccessController sørger for, at kun en kunde, der er logget ind, kan åbne siderne
 public class OrderController {
 
@@ -24,6 +25,7 @@ public class OrderController {
     public void addRoutes(Javalin app) {
         app.get("/orders", this::showOrders);
         app.get("/orders/{id}", this::showOrder);
+        app.post("/orders/{id}/pay", this::payOrder);
     }
 
     // Viser alle kundens egne ordrer
@@ -39,10 +41,37 @@ public class OrderController {
         ctx.render("my-orders.html", model);
     }
 
-    // Viser én ordre. Hører ordren til en anden kunde, eller findes den ikke, sendes kunden tilbage til listen
+    // Viser én ordre
     private void showOrder(Context ctx) {
+        Integer orderId = orderId(ctx);
+        if (orderId == null) {
+            ctx.redirect("/orders");
+            return;
+        }
+        renderOrder(ctx, orderId, null);
+    }
+
+    // Kunden trykker "Betal". Går det godt, vises ordren igen med styklisten. Ellers vises ordren med en fejlbesked
+    private void payOrder(Context ctx) {
+        Integer orderId = orderId(ctx);
+        if (orderId == null) {
+            ctx.redirect("/orders");
+            return;
+        }
         try {
-            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            orderService.payOrder(SessionHelper.currentUser(ctx), orderId);
+            ctx.redirect("/orders/" + orderId);
+        } catch (ValidationException e) {
+            renderOrder(ctx, orderId, e.getMessage());
+        } catch (DatabaseException e) {
+            renderOrder(ctx, orderId, "Betalingen kunne ikke gemmes. Prøv igen senere");
+        }
+    }
+
+    // Viser ordren med en eventuel fejlbesked. Styklisten kommer kun med, når ordren er betalt.
+    // Hører ordren til en anden kunde, eller findes den ikke, sendes kunden tilbage til listen
+    private void renderOrder(Context ctx, int orderId, String error) {
+        try {
             Order order = orderService.findCustomerOrder(SessionHelper.currentUser(ctx), orderId);
             if (order == null) {
                 ctx.redirect("/orders");
@@ -50,10 +79,21 @@ public class OrderController {
             }
             Map<String, Object> model = SessionHelper.baseModel(ctx);
             model.put("order", order);
+            model.put("bomLines", order.isPaid() ? orderService.findBomLines(orderId) : List.of());
             model.put("statusClasses", StatusStyle.CSS_CLASSES);
+            model.put("error", error);
             ctx.render("my-order.html", model);
-        } catch (NumberFormatException | DatabaseException e) {
+        } catch (DatabaseException e) {
             ctx.redirect("/orders");
+        }
+    }
+
+    // Læser ordrenummeret fra adressen. Er det ikke et tal, returneres null
+    private Integer orderId(Context ctx) {
+        try {
+            return Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 }

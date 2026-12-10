@@ -26,6 +26,8 @@ class BomCalculatorTest {
         for (int length : STANDARD_LENGTHS) {
             variants.add(new MaterialVariant(id++, BomCalculator.BEAM, "45x195 mm spærtræ ubh.", "stk", new BigDecimal("40.00"), true, length));
             variants.add(new MaterialVariant(id++, BomCalculator.RAFTER, "45x195 mm spærtræ ubh.", "stk", new BigDecimal("40.00"), true, length));
+            variants.add(new MaterialVariant(id++, BomCalculator.UNDER_FASCIA, "25x200 mm trykimp. brædt", "stk", new BigDecimal("30.00"), true, length));
+            variants.add(new MaterialVariant(id++, BomCalculator.OVER_FASCIA, "25x125 mm trykimp. brædt", "stk", new BigDecimal("20.00"), true, length));
         }
         return variants;
     }
@@ -69,6 +71,20 @@ class BomCalculatorTest {
         assertEquals(9, count(lines, BomCalculator.RAFTER, 300));
         assertEquals(2, count(lines, BomCalculator.BEAM, 480));
         assertEquals(0, calculator.beamJointPost(480, STANDARD_LENGTHS));
+    }
+
+    // US-9 AC-1 til AC-3: 600 x 780 giver under- og overstern med ét bræt på 600 cm foran
+    // og 300 + 480 cm i hver side, så hele bredden og længden er dækket
+    @Test
+    void fasciaCoversFrontAndBothSides600x780() throws Exception {
+        List<BomLine> lines = calculator.calculate(600, 780, variants());
+        for (String fascia : List.of(BomCalculator.UNDER_FASCIA, BomCalculator.OVER_FASCIA)) {
+            assertEquals(1, count(lines, fascia, 600));
+            assertEquals(2, count(lines, fascia, 300));
+            assertEquals(2, count(lines, fascia, 480));
+        }
+        List<Integer> side = calculator.fasciaPieces(780, STANDARD_LENGTHS);
+        assertTrue(side.stream().mapToInt(Integer::intValue).sum() >= 780);
     }
 
     // US-3 AC-10: findes der ikke spær, der er lange nok, kastes en fejl

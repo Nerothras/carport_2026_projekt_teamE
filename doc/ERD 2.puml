@@ -85,6 +85,7 @@ entity bom_line {
   * variant_id : integer <<FK>>
   * quantity : integer <<CHECK>>
   * instruction : varchar
+  * price : numeric(10,2) <<CHECK>>
 }
 
 role ||--o{ users

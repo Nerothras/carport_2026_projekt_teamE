@@ -14,6 +14,7 @@ import persistence.TestDatabase;
 import persistence.UserMapper;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -64,11 +65,12 @@ class OrderServiceTest {
         assertEquals(600, order.getWidthCm());
         assertEquals(780, order.getLengthCm());
         assertEquals(customer.getUserId(), order.getCustomerId());
-        // Stolper, to linjer remme og spær
-        assertEquals(4, orderMapper.countBomLines(order.getOrderId()));
-        // 8 stolper x 3 m x 50 kr. + 2 x 3,6 m + 2 x 4,8 m remme x 40 kr. + 14 x 6 m spær x 40 kr. med de fiktive priser
-        assertEquals(new BigDecimal("5232.00"), order.getCostPrice());
-        assertEquals(new BigDecimal("8577.05"), order.getSalesPrice());
+        // Stolper, to linjer remme, spær og tre linjer af både understern og overstern
+        assertEquals(10, orderMapper.countBomLines(order.getOrderId()));
+        // US-9 AC-4: 5.232 kr. for stolper, remme og spær plus 21,6 m understern x 30 kr. og 21,6 m overstern x 20 kr.
+        // med de fiktive priser
+        assertEquals(new BigDecimal("6312.00"), order.getCostPrice());
+        assertEquals(new BigDecimal("10347.54"), order.getSalesPrice());
     }
 
     // US-2 AC-4: en længde på 9999 cm gemmer ingen ordre
@@ -123,5 +125,50 @@ class OrderServiceTest {
 
         assertEquals(2, orderService.findCustomerOrders(customer).size());
         assertTrue(orderService.findCustomerOrders(other).isEmpty());
+    }
+
+    // US-6 AC-1, AC-3, AC-4 og AC-5: en ordre med status NY kan ikke betales. Efter tilbuddet kan kun ejeren betale,
+    // ordren bliver BETALT med dato, og en betaling mere ændrer ikke datoen
+    @Test
+    void orderCanOnlyBePaidOnceByOwnerAfterOffer() throws Exception {
+        User customer = createCustomer();
+        User other = userService.registerCustomer("Anden Kunde", "anden@test.dk", "87654321", "Testvej 2", "2100", "København Ø", "hemmelig2");
+        User salesperson = new UserMapper(pool).findByEmail("saelger@fog.dk");
+        Order order = orderService.sendRequest(customer, "600", "780");
+
+        assertThrows(ValidationException.class, () -> orderService.payOrder(customer, order.getOrderId()));
+        assertEquals(Order.NEW, orderService.findOrder(order.getOrderId()).getStatus());
+
+        orderService.sendOffer(salesperson, order.getOrderId(), "17000");
+        assertThrows(ValidationException.class, () -> orderService.payOrder(other, order.getOrderId()));
+        orderService.payOrder(customer, order.getOrderId());
+
+        Order paid = orderService.findOrder(order.getOrderId());
+        assertEquals(Order.PAID, paid.getStatus());
+        assertNotNull(paid.getPaidAt());
+
+        ValidationException e = assertThrows(ValidationException.class, () -> orderService.payOrder(customer, order.getOrderId()));
+        assertEquals("Ordren er allerede betalt", e.getMessage());
+        assertEquals(paid.getPaidAt(), orderService.findOrder(order.getOrderId()).getPaidAt());
+    }
+
+    // US-8 AC-1 og AC-2: listen over betalinger har kun betalte ordrer med sælger og beløb. NY og TILBUD_SENDT er ikke med
+    @Test
+    void paymentsListOnlyHasPaidOrders() throws Exception {
+        User customer = createCustomer();
+        User salesperson = new UserMapper(pool).findByEmail("saelger@fog.dk");
+        Order paid = orderService.sendRequest(customer, "600", "780");
+        Order offered = orderService.sendRequest(customer, "300", "480");
+        orderService.sendRequest(customer, "420", "660");
+        orderService.sendOffer(salesperson, paid.getOrderId(), "17000");
+        orderService.sendOffer(salesperson, offered.getOrderId(), "9000");
+        orderService.payOrder(customer, paid.getOrderId());
+
+        List<Order> payments = orderService.findPayments();
+
+        assertEquals(1, payments.size());
+        assertEquals(paid.getOrderId(), payments.get(0).getOrderId());
+        assertEquals("Demo Sælger", payments.get(0).getSalespersonName());
+        assertEquals(new BigDecimal("17000.00"), payments.get(0).getSalesPrice());
     }
 }

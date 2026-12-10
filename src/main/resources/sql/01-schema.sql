@@ -70,11 +70,13 @@
         UNIQUE (material_id, length_cm)
     );
 
-    -- En linje i en ordres stykliste
+    -- En linje i en ordres stykliste. price er materialets meterpris eller stykpris, da styklisten blev beregnet,
+    -- så linjerne stadig passer med ordrens indkøbspris, hvis admin senere retter prisen på materialet
     CREATE TABLE bom_line (
         bom_line_id SERIAL PRIMARY KEY,
-        order_id    INTEGER      NOT NULL REFERENCES orders (order_id),
-        variant_id  INTEGER      NOT NULL REFERENCES material_variant (variant_id),
-        quantity    INTEGER      NOT NULL CHECK (quantity > 0),
-        instruction VARCHAR(200) NOT NULL
+        order_id    INTEGER        NOT NULL REFERENCES orders (order_id),
+        variant_id  INTEGER        NOT NULL REFERENCES material_variant (variant_id),
+        quantity    INTEGER        NOT NULL CHECK (quantity > 0),
+        instruction VARCHAR(200)   NOT NULL,
+        price       NUMERIC(10, 2) NOT NULL CHECK (price >= 0)
     );

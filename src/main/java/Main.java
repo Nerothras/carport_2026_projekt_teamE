@@ -15,6 +15,8 @@ import persistence.OrderMapper;
 import persistence.UserMapper;
 import services.BomCalculator;
 import services.CarportValidator;
+import services.MaterialService;
+import services.MaterialValidator;
 import services.OfferValidator;
 import services.OrderService;
 import services.PasswordHasher;
@@ -39,6 +41,7 @@ public class Main { // starter programmet på port 7070
         OrderService orderService = new OrderService(orderMapper, materialMapper, new CarportValidator(),
                 new OfferValidator(), bomCalculator, new PriceCalculator());
         SvgService svgService = new SvgService(bomCalculator);
+        MaterialService materialService = new MaterialService(materialMapper, new MaterialValidator());
 
         Javalin app = Javalin.create(config -> { // laver serveren
             config.staticFiles.add("/public");
@@ -52,7 +55,7 @@ public class Main { // starter programmet på port 7070
         new CarportController(orderService, svgService).addRoutes(app);
         new OrderController(orderService).addRoutes(app);
         new SalesController(orderService).addRoutes(app);
-        new AdminController().addRoutes(app);
+        new AdminController(materialService, orderService).addRoutes(app);
 
         app.start(7070);
     }

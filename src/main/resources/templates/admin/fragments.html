@@ -66,6 +66,30 @@
             Ordrer
         </a>
 
+        <!-- Menupunkter, som kun admin ser -->
+        <th:block th:if="${currentUser != null and currentUser.admin}">
+
+            <p class="sidebar-title">ADMIN</p>
+
+            <!-- Menupunkt: Liste over betalinger -->
+            <a class="sidebar-link" th:classappend="${active == 'payments'} ? 'active'" th:href="@{/admin/payments}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="2" y="5" width="20" height="14" rx="2"/>
+                    <path d="M2 10 H22 M6 15 H10"/>
+                </svg>
+                Betalinger
+            </a>
+
+            <!-- Menupunkt: Materialer og priser -->
+            <a class="sidebar-link" th:classappend="${active == 'materials'} ? 'active'" th:href="@{/admin/materials}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M3 7 H21 V11 H3 Z M3 13 H21 V17 H3 Z"/>
+                </svg>
+                Materialepriser
+            </a>
+
+        </th:block>
+
     </nav>
 
 </aside>

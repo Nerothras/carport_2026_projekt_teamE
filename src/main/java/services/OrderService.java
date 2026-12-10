@@ -129,6 +129,31 @@ public class OrderService {
         }
     }
 
+    // Kunden betaler et tilbud. Ordren skal være kundens egen og have status TILBUD_SENDT.
+    // Er den allerede betalt, ændres intet, og kunden får en besked om det
+    public void payOrder(User customer, int orderId) throws ValidationException, DatabaseException {
+        if (customer == null || !customer.isCustomer()) {
+            throw new ValidationException("user", "Kun kunder kan betale en ordre");
+        }
+        Order order = findCustomerOrder(customer, orderId);
+        if (order == null) {
+            throw new ValidationException("order", "Ordren findes ikke");
+        }
+        if (!orderMapper.pay(orderId, customer.getUserId())) {
+            // Statussen hentes igen, så beskeden også passer, hvis ordren lige er blevet betalt i en anden fane
+            Order current = orderMapper.findById(orderId);
+            if (current != null && current.isPaid()) {
+                throw new ValidationException("status", "Ordren er allerede betalt");
+            }
+            throw new ValidationException("status", "Ordren kan først betales, når Fog har sendt et tilbud");
+        }
+    }
+
+    // Alle betalte ordrer til adminens liste over betalinger, nyeste først
+    public List<Order> findPayments() throws DatabaseException {
+        return orderMapper.findPaid();
+    }
+
     // De bredder, kunden kan vælge
     public List<Integer> widthOptions() {
         return validator.widthOptions();
