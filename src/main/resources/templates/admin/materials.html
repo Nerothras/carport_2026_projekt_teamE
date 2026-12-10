@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Materialepriser</title>
+    <link rel="stylesheet" th:href="@{/css/administration.css}">
+</head>
+
+<body>
+
+<!-- Fælles header med logo og medarbejder -->
+<header th:replace="~{admin/fragments :: header}"></header>
+
+<div class="admin-layout">
+
+    <!-- Fælles sidemenu -->
+    <aside th:replace="~{admin/fragments :: sidebar(${active})}"></aside>
+
+    <main class="admin-main">
+
+        <h1 class="page-title">Materialepriser</h1>
+
+        <p class="page-description">
+            En ny pris bruges til de forespørgsler, der kommer ind efter ændringen. Ordrer, der allerede er beregnet, beholder deres indkøbspris.
+        </p>
+
+        <!-- Fejl, hvis listen ikke kunne hentes -->
+        <p class="form-error" th:if="${error != null and errorId == null}" th:text="${error}">Fejl</p>
+
+        <section class="panel">
+
+            <h2 class="panel-title">Materialer</h2>
+
+            <div class="table-wrapper">
+                <table class="request-table">
+                    <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>Beskrivelse</th>
+                        <th>Prisen gælder</th>
+                        <th>Pris (kr.)</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <!-- Én række pr. materiale med sin egen formular, så kun det ene materiale bliver gemt -->
+                    <tr th:each="material : ${materials}">
+                        <td th:text="${material.category}">stolpe</td>
+                        <td th:text="${material.description}">97x97 mm trykimp. stolpe</td>
+                        <td th:text="${material.pricePerMeter} ? 'pr. meter' : ('pr. ' + ${material.unit})">pr. meter</td>
+                        <td>
+                            <form class="price-form" method="post"
+                                  th:action="@{/admin/materials/{id}/price(id=${material.materialId})}">
+                                <input type="text" name="price" inputmode="decimal" required
+                                       th:aria-label="'Pris for ' + ${material.description}"
+                                       th:value="${errorId == material.materialId} ? ${enteredPrice} : ${#numbers.formatDecimal(material.price, 1, 'NONE', 2, 'COMMA')}">
+                                <button type="submit" class="btn-primary">Gem</button>
+                            </form>
+                            <!-- Fejl eller kvittering ved det materiale, der lige er rettet -->
+                            <p class="form-error" th:if="${errorId == material.materialId}" th:text="${error}">Prisen skal være et tal</p>
+                            <p class="form-success" th:if="${saved == #strings.toString(material.materialId)}">Prisen er gemt</p>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(materials)}">
+                        <td colspan="4" class="empty-state">Der er ingen materialer i databasen</td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="admin-footer">
+    Johannes Fog A/S · Intern administration
+</footer>
+
+</body>
+</html>

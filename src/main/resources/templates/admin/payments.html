@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Betalinger</title>
+    <link rel="stylesheet" th:href="@{/css/administration.css}">
+</head>
+
+<body>
+
+<!-- Fælles header med logo og medarbejder -->
+<header th:replace="~{admin/fragments :: header}"></header>
+
+<div class="admin-layout">
+
+    <!-- Fælles sidemenu -->
+    <aside th:replace="~{admin/fragments :: sidebar(${active})}"></aside>
+
+    <main class="admin-main">
+
+        <h1 class="page-title">Betalinger</h1>
+
+        <p class="page-description">Alle betalte ordrer, nyeste betaling først.</p>
+
+        <p class="form-error" th:if="${error}" th:text="${error}">Fejl</p>
+
+        <section class="panel">
+
+            <h2 class="panel-title">Betalte ordrer</h2>
+
+            <div class="table-wrapper">
+                <table class="request-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kunde</th>
+                        <th>Sælger</th>
+                        <th>Betalt</th>
+                        <th class="number">Beløb</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <!-- Én række pr. betalt ordre. Linket går til ordren på sælgerens side -->
+                    <tr th:each="order : ${payments}">
+                        <td class="request-id">
+                            <a th:href="@{/sales/orders/{id}(id=${order.orderId})}" th:text="'#' + ${order.orderId}">#1</a>
+                        </td>
+                        <td th:text="${order.customer.name}">Kunde</td>
+                        <td th:text="${order.salespersonName}">Demo Sælger</td>
+                        <td th:text="${#temporals.format(order.paidAt, 'dd-MM-yyyy HH:mm')}">01-12-2026</td>
+                        <td class="number" th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">17.000,00 kr.</td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(payments)}">
+                        <td colspan="5" class="empty-state">Der er ingen betalte ordrer endnu</td>
+                    </tr>
+
+                    </tbody>
+
+                    <!-- Summen af alle betalinger på listen -->
+                    <tfoot th:unless="${#lists.isEmpty(payments)}">
+                    <tr>
+                        <th colspan="4">I alt</th>
+                        <th class="number" th:text="${#numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')} + ' kr.'">0,00 kr.</th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="panel-bottom">
+                <p th:text="'Viser ' + ${#lists.size(payments)} + ' betalinger'">Viser 0 betalinger</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="admin-footer">
+    Johannes Fog A/S · Intern administration
+</footer>
+
+</body>
+</html>
