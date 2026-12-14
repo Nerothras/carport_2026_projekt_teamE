@@ -7,6 +7,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 // Al SQL for brugere. Alle forespørgsler bruger PreparedStatement, så der ikke kan laves SQL-injection
 public class UserMapper {
@@ -83,6 +85,26 @@ public class UserMapper {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Brugeren kunne ikke hentes", e);
+        }
+    }
+
+    // Henter alle sælgere og admins til adminens liste over medarbejdere, sorteret efter navn
+    public List<User> findEmployees() throws DatabaseException {
+        String sql = SELECT_USER + "WHERE r.name IN (?, ?) ORDER BY u.name";
+
+        try (Connection connection = connectionPool.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, User.SALESPERSON);
+            ps.setString(2, User.ADMIN);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<User> users = new ArrayList<>();
+                while (rs.next()) {
+                    users.add(toUser(rs));
+                }
+                return users;
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Medarbejderne kunne ikke hentes", e);
         }
     }
 

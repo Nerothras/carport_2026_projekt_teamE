@@ -85,4 +85,35 @@ class UserServiceTest {
         assertTrue(user.isSalesperson());
         assertFalse(user.isAdmin());
     }
+
+    // US-10 AC-1: admin opretter en sælger og en ny admin, og begge kan logge ind med den rigtige rolle
+    @Test
+    void adminCreatesSalespersonAndAdminWhoCanLogIn() throws Exception {
+        User admin = new UserMapper(pool).findByEmail("admin@fog.dk");
+
+        userService.createEmployee(admin, User.SALESPERSON, "Ny Sælger", "Ny.Saelger@fog.dk", "hemmelig1");
+        userService.createEmployee(admin, User.ADMIN, "Ny Admin", "ny.admin@fog.dk", "hemmelig2");
+
+        User salesperson = userService.login("ny.saelger@fog.dk", "hemmelig1");
+        User newAdmin = userService.login("ny.admin@fog.dk", "hemmelig2");
+        assertTrue(salesperson.isSalesperson());
+        assertFalse(salesperson.isAdmin());
+        assertTrue(newAdmin.isAdmin());
+    }
+
+    // US-10 AC-2 og AC-3: en email, der findes, giver en fejlbesked, og en sælger kan ikke oprette medarbejdere
+    @Test
+    void duplicateEmailOrSalespersonCreatesNoEmployee() throws Exception {
+        User admin = new UserMapper(pool).findByEmail("admin@fog.dk");
+        User salesperson = new UserMapper(pool).findByEmail("saelger@fog.dk");
+        int before = userService.findEmployees().size();
+
+        ValidationException e = assertThrows(ValidationException.class,
+                () -> userService.createEmployee(admin, User.SALESPERSON, "Kopi", "saelger@fog.dk", "hemmelig1"));
+        assertEquals("Der findes allerede en bruger med den email", e.getMessage());
+        assertThrows(ValidationException.class,
+                () -> userService.createEmployee(salesperson, User.SALESPERSON, "Ny Sælger", "ny@fog.dk", "hemmelig1"));
+
+        assertEquals(before, userService.findEmployees().size());
+    }
 }

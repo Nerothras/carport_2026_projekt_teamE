@@ -18,7 +18,7 @@
     <div class="container auth-container">
 
         <!-- Kortet bliver bredere, når styklisten vises -->
-        <div class="auth-card" th:classappend="${order.paid} ? 'auth-card-wide'">
+        <div class="auth-card" th:classappend="${topViewSvg != null} ? 'auth-card-wide'">
 
             <h1>
                 <span th:text="'Ordre ' + ${order.orderId}">Ordre 1</span>
@@ -40,6 +40,12 @@
                 <dd th:if="${order.offerSent or order.paid}"
                     th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 2, 'COMMA')} + ' kr.'">17.000,00 kr.</dd>
             </dl>
+
+            <!-- TILBUD_SENDT og BETALT: tegningen set ovenfra. utext bruges, fordi SVG'en bygges kun af tal fra serveren -->
+            <div class="carport-drawing" th:if="${topViewSvg != null}">
+                <h2>Set ovenfra</h2>
+                <div class="drawing" th:utext="${topViewSvg}"></div>
+            </div>
 
             <!-- NY: ingen pris endnu -->
             <p class="auth-intro" th:if="${order.new}">Afventer tilbud fra Fog</p>

@@ -6,6 +6,7 @@ import exceptions.ValidationException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import services.OrderService;
+import services.SvgService;
 
 import java.util.List;
 import java.util.Map;
@@ -15,9 +16,11 @@ import java.util.Map;
 public class OrderController {
 
     private final OrderService orderService;
+    private final SvgService svgService;
 
-    // Får servicen udefra, så controlleren ikke selv opretter database-klasser
-    public OrderController(OrderService orderService) {
+    // Får servicerne udefra, så controlleren ikke selv opretter database-klasser
+    public OrderController(OrderService orderService, SvgService svgService) {
+        this.svgService = svgService;
         this.orderService = orderService;
     }
 
@@ -80,6 +83,9 @@ public class OrderController {
             Map<String, Object> model = SessionHelper.baseModel(ctx);
             model.put("order", order);
             model.put("bomLines", order.isPaid() ? orderService.findBomLines(orderId) : List.of());
+            // Kunden ser først tegningen, når Fog har sendt et tilbud
+            model.put("topViewSvg", order.isOfferSent() || order.isPaid()
+                    ? svgService.generateTopView(order.getWidthCm(), order.getLengthCm()) : null);
             model.put("statusClasses", StatusStyle.CSS_CLASSES);
             model.put("error", error);
             ctx.render("my-order.html", model);

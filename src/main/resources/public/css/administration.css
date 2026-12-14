@@ -893,3 +893,99 @@ button, input, select {
     color: #267347;
     font-weight: bold;
 }
+
+
+/* ==========================================
+   16. MEDARBEJDERE
+   ========================================== */
+
+/* Formularen til at oprette en sælger eller admin */
+.employee-form {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 320px);
+    gap: 10px 16px;
+    align-items: center;
+}
+
+.employee-form label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.employee-form input,
+.employee-form select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.employee-form button {
+    grid-column: 2;
+    justify-self: start;
+}
+
+.panel > .form-success,
+.panel > .form-error {
+    margin: 0 0 16px;
+}
+
+/* På en smal skærm står felterne under hinanden */
+@media (max-width: 600px) {
+    .employee-form {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-form button {
+        grid-column: 1;
+    }
+}
+
+
+/* ==========================================
+   17. TEGNING AF CARPORTEN (SVG fra SvgService)
+   Samme farver som på kundens sider
+   ========================================== */
+
+/* Tegningen fylder panelets bredde og skalerer ned på en smal skærm */
+.drawing svg {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+}
+
+.svg-rafter {
+    fill: #eeeeee;
+    stroke: #555555;
+    stroke-width: 0.8;
+    vector-effect: non-scaling-stroke;
+}
+
+.svg-post {
+    fill: #ffffff;
+    stroke: #111111;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.svg-beam {
+    fill: #bdbdbd;
+    stroke: #333333;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+.svg-fascia {
+    fill: none;
+    stroke: #222222;
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+}
+
+.svg-dimension-text {
+    fill: #222222;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+    text-anchor: middle;
+}

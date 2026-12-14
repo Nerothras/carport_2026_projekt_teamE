@@ -53,9 +53,9 @@ public class Main { // starter programmet på port 7070
         new PageController().addRoutes(app);
         new UserController(userService).addRoutes(app);
         new CarportController(orderService, svgService).addRoutes(app);
-        new OrderController(orderService).addRoutes(app);
-        new SalesController(orderService).addRoutes(app);
-        new AdminController(materialService, orderService).addRoutes(app);
+        new OrderController(orderService, svgService).addRoutes(app);
+        new SalesController(orderService, svgService).addRoutes(app);
+        new AdminController(materialService, orderService, userService).addRoutes(app);
 
         app.start(7070);
     }

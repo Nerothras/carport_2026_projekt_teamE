@@ -53,6 +53,17 @@
 
 
         <!-- ==========================================
+             TEGNING SET OVENFRA
+             utext bruges, fordi SVG'en er HTML, og den bygges kun af tal fra serveren
+             ========================================== -->
+
+        <section class="panel">
+            <h2 class="panel-title">Tegning set ovenfra</h2>
+            <div class="drawing" th:utext="${topViewSvg}"></div>
+        </section>
+
+
+        <!-- ==========================================
              STYKLISTE
              ========================================== -->
 

@@ -1,27 +1,31 @@
 package controllers;
 
 import entities.Order;
+import entities.User;
 import exceptions.DatabaseException;
 import exceptions.ValidationException;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import services.MaterialService;
 import services.OrderService;
+import services.UserService;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-// Adminens sider: materialepriser og betalinger. AccessController sørger for, at kun admin kan åbne dem
+// Adminens sider: materialepriser, betalinger og medarbejdere. AccessController sørger for, at kun admin kan åbne dem
 public class AdminController {
 
     private final MaterialService materialService;
     private final OrderService orderService;
+    private final UserService userService;
 
     // Får servicerne udefra, så controlleren ikke selv opretter database-klasser
-    public AdminController(MaterialService materialService, OrderService orderService) {
+    public AdminController(MaterialService materialService, OrderService orderService, UserService userService) {
         this.materialService = materialService;
         this.orderService = orderService;
+        this.userService = userService;
     }
 
     // Registrerer controllerens routes i Javalin
@@ -30,6 +34,52 @@ public class AdminController {
         app.get("/admin/materials", this::showMaterials);
         app.post("/admin/materials/{id}/price", this::updatePrice);
         app.get("/admin/payments", this::showPayments);
+        app.get("/admin/users", this::showEmployees);
+        app.post("/admin/users", this::createEmployee);
+    }
+
+    // Viser formularen til at oprette en medarbejder og listen over sælgere og admins.
+    // created i adressen betyder, at en medarbejder lige er oprettet
+    private void showEmployees(Context ctx) {
+        renderEmployees(ctx, ctx.queryParam("created") != null, null, Map.of());
+    }
+
+    // Opretter en sælger eller admin. Går det godt, vises listen igen med en besked.
+    // Ellers vises fejlen, og felterne udfyldes igen undtagen passwordet
+    private void createEmployee(Context ctx) {
+        try {
+            userService.createEmployee(SessionHelper.currentUser(ctx), ctx.formParam("role"),
+                    ctx.formParam("name"), ctx.formParam("email"), ctx.formParam("password"));
+            ctx.redirect("/admin/users?created");
+        } catch (ValidationException e) {
+            renderEmployees(ctx, false, e.getMessage(), ctx.formParamMap());
+        } catch (DatabaseException e) {
+            renderEmployees(ctx, false, "Brugeren kunne ikke gemmes. Prøv igen senere", ctx.formParamMap());
+        }
+    }
+
+    // Laver siden med medarbejdere. form er de værdier, der skal stå i felterne igen efter en fejl
+    private void renderEmployees(Context ctx, boolean created, String error, Map<String, List<String>> form) {
+        Map<String, Object> model = SessionHelper.baseModel(ctx);
+        try {
+            model.put("employees", userService.findEmployees());
+        } catch (DatabaseException e) {
+            model.put("employees", List.of());
+            error = "Medarbejderne kunne ikke hentes. Prøv igen senere";
+        }
+        model.put("created", created);
+        model.put("error", error);
+        model.put("formName", firstValue(form, "name"));
+        model.put("formEmail", firstValue(form, "email"));
+        model.put("formRole", form.containsKey("role") ? firstValue(form, "role") : User.SALESPERSON);
+        model.put("active", "users");
+        ctx.render("admin/users.html", model);
+    }
+
+    // Den første værdi af et felt fra formularen, eller en tom tekst
+    private String firstValue(Map<String, List<String>> form, String field) {
+        List<String> values = form.get(field);
+        return values == null || values.isEmpty() ? "" : values.get(0);
     }
 
     // Admin har sælgerens rettigheder, så admin starter på sælgerens oversigt

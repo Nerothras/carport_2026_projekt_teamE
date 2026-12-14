@@ -28,6 +28,18 @@ public class UserValidator {
         }
     }
 
+    // Tjekker felterne, når admin opretter en sælger eller admin. Medarbejdere har ingen adresse i systemet
+    public void validateEmployee(String name, String email, String password) throws ValidationException {
+        requireText("name", name, "Skriv et navn");
+        requireText("email", email, "Skriv en email");
+        if (!email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new ValidationException("email", "Skriv en gyldig email");
+        }
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw new ValidationException("password", "Passwordet skal være mindst " + MIN_PASSWORD_LENGTH + " tegn");
+        }
+    }
+
     // Laver postnummeret om til et tal og tjekker, at det er et dansk postnummer på 4 cifre
     public int parseZip(String zip) throws ValidationException {
         try {
