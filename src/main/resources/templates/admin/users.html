@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fog | Medarbejdere</title>
+    <link rel="stylesheet" th:href="@{/css/administration.css}">
+</head>
+
+<body>
+
+<!-- Fælles header med logo og medarbejder -->
+<header th:replace="~{admin/fragments :: header}"></header>
+
+<div class="admin-layout">
+
+    <!-- Fælles sidemenu -->
+    <aside th:replace="~{admin/fragments :: sidebar(${active})}"></aside>
+
+    <main class="admin-main">
+
+        <h1 class="page-title">Medarbejdere</h1>
+
+        <p class="page-description">Opret en sælger eller en admin. Den nye medarbejder logger ind med sin email og det password, der står her.</p>
+
+
+        <!-- ==========================================
+             OPRET MEDARBEJDER
+             ========================================== -->
+
+        <section class="panel">
+
+            <h2 class="panel-title">Opret medarbejder</h2>
+
+            <p class="form-error" th:if="${error}" th:text="${error}">Der findes allerede en bruger med den email</p>
+            <p class="form-success" th:if="${created}">Medarbejderen er oprettet og kan logge ind</p>
+
+            <!-- Felterne tjekkes igen på serveren i UserValidator -->
+            <form class="employee-form" method="post" th:action="@{/admin/users}">
+
+                <label for="name">Navn</label>
+                <input id="name" name="name" type="text" required th:value="${formName}">
+
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" required th:value="${formEmail}">
+
+                <label for="password">Password (mindst 8 tegn)</label>
+                <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+
+                <label for="role">Rolle</label>
+                <select id="role" name="role">
+                    <option value="salesperson" th:selected="${formRole == 'salesperson'}">Sælger</option>
+                    <option value="admin" th:selected="${formRole == 'admin'}">Admin</option>
+                </select>
+
+                <button type="submit" class="btn-primary">Opret</button>
+
+            </form>
+
+        </section>
+
+
+        <!-- ==========================================
+             LISTE OVER MEDARBEJDERE
+             ========================================== -->
+
+        <section class="panel">
+
+            <h2 class="panel-title">Sælgere og admins</h2>
+
+            <div class="table-wrapper">
+                <table class="request-table">
+                    <thead>
+                    <tr>
+                        <th>Navn</th>
+                        <th>Email</th>
+                        <th>Rolle</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="employee : ${employees}">
+                        <td th:text="${employee.name}">Demo Sælger</td>
+                        <td th:text="${employee.email}">saelger@fog.dk</td>
+                        <td th:text="${employee.admin} ? 'Admin' : 'Sælger'">Sælger</td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(employees)}">
+                        <td colspan="3" class="empty-state">Der er ingen medarbejdere</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<footer class="admin-footer">
+    Johannes Fog A/S · Intern administration
+</footer>
+
+</body>
+</html>
