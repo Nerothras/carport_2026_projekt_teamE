@@ -1,0 +1,4 @@
+# Sender alt på domænet videre til appen
+{$DOMAIN} {
+	reverse_proxy app:7070
+}

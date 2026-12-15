@@ -1,0 +1,55 @@
+# Kører carporten på en server: database, app og Caddy, der giver HTTPS.
+# Passwords og domæne står i .env, som ikke må komme i repoet. Se .env.example
+name: carport
+
+services:
+
+  # Databasen har ingen porte ud, så kun appen kan nå den
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: carport
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Mangler i .env}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Mangler i .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Scripts her køres i rækkefølge, men kun første gang, når databasen er tom
+      - ./src/main/resources/sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/main/resources/sql/02-data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./deploy/03-demo-password.sql:/docker-entrypoint-initdb.d/03-demo-password.sql:ro
+    healthcheck:
+      # 127.0.0.1 svarer først, når alle scripts er kørt færdig
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "carport"]
+      interval: 3s
+      retries: 30
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      JDBC_CONNECTION_STRING: jdbc:postgresql://db:5432/carport
+      JDBC_USER: postgres
+      JDBC_PASSWORD: ${DB_PASSWORD:?Mangler i .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Caddy er den eneste, der kan nås udefra. Den henter selv et HTTPS-certifikat til domænet
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Mangler i .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - app
+
+volumes:
+  db_data:
+  caddy_data:
